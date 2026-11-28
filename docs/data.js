@@ -2,7 +2,7 @@
    status: done | running | next | planned | blocked
    level:  serious | warning | info | resolved                        */
 const DATA = {
-  updated: "2026-11-28 06:15 PST, sample QC done: one outlier library and a two-cluster structure unrelated to group",
+  updated: "2026-11-28 06:45 PST, sex called from sdY (6 males, 12 females); the two clusters are not sex",
   reports: [
     // Extra links for the Resources list. MultiQC links are added
     // automatically once code/06-collect-metrics.sh has pushed the reports.
@@ -46,8 +46,8 @@ const DATA = {
       action: "Run differential methylation with and without <code>G1_HK5</code> and report both. Ask the collaborator whether anything differed for this fish or its sample." },
     { level: "warning", tag: "Hidden structure",
       title: "Libraries fall into two clusters that do not follow treatment group",
-      body: "The second principal component (7.2% of variance) splits the libraries cleanly into two sets: ten (<code>G1_HK1</code>, <code>2</code>, <code>5</code>; <code>G2_HK2</code>, <code>3</code>, <code>4</code>; <code>G6_HK1</code>, <code>4</code>, <code>5</code>, <code>6</code>) and eight (<code>G1_HK3</code>, <code>4</code>, <code>6</code>; <code>G2_HK1</code>, <code>5</code>, <code>6</code>; <code>G6_HK2</code>, <code>3</code>). Each group has members in both, 3:3, 3:3 and 4:2, so it is not confounded with treatment, and it is unrelated to depth. A clean two-way split of this kind is typical of sex or of family, but that has not been tested. No component is associated with treatment group (PC1 p = 0.08, driven by <code>G1_HK5</code>). Separately, <code>G6_HK3</code> has 1.43% of its reads on chromosome NC_059449.1 against 1.09–1.14% in the others, also unexplained.",
-      action: "Ask the collaborator for sex and family of each fish. If the split matches, include it as a covariate in the differential methylation model; if no record exists, use the cluster itself as a covariate." },
+      body: "The second principal component (7.2% of variance) splits the libraries cleanly into two sets: ten (<code>G1_HK1</code>, <code>2</code>, <code>5</code>; <code>G2_HK2</code>, <code>3</code>, <code>4</code>; <code>G6_HK1</code>, <code>4</code>, <code>5</code>, <code>6</code>) and eight (<code>G1_HK3</code>, <code>4</code>, <code>6</code>; <code>G2_HK1</code>, <code>5</code>, <code>6</code>; <code>G6_HK2</code>, <code>3</code>). Each group has members in both, 3:3, 3:3 and 4:2, so it is not confounded with treatment, and it is unrelated to depth. <b>It is not sex:</b> reads over the male-specific gene <i>sdY</i> (NC_059444.1:102,356,406–102,360,987) are present in six libraries (38–117 reads each) and absent in twelve (0 reads), giving males <code>G1_HK2</code>, <code>G1_HK3</code>, <code>G1_HK4</code>, <code>G2_HK6</code>, <code>G6_HK4</code>, <code>G6_HK5</code>; the ten-library cluster holds 3 males and 7 females and the eight-library cluster 3 males and 5 females. Sex is not associated with any of the first four components either. Family (shared genotype at C/T variants shifts methylation calls) or a preparation batch remain possible and are untested. No component is associated with treatment group (PC1 p = 0.08, driven by <code>G1_HK5</code>). Separately, <code>G6_HK3</code> has 1.43% of its reads on chromosome NC_059449.1 against 1.09–1.14% in the others, also unexplained.",
+      action: "Ask the collaborator for the family or cross of each fish and for extraction and library batches. Sex from <i>sdY</i> is recorded in <code>data/samples.tsv</code> (3 males in G1, 1 in G2, 2 in G6). Use the cluster as a covariate in the differential methylation model unless a recorded factor explains it." },
     { level: "resolved", tag: "Done",
       title: "Raw data secured before the links expire",
       body: "The Macrogen download links expire about Dec 10. All 36 files were downloaded to gannet on Nov 27 and every md5sum matches the provider's.",
