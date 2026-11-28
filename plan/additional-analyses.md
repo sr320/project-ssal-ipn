@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B and C are done, and D has a first pass.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B, C, E and F are done, D has a first pass, and G waits on data.
 
 ## Why this plan exists
 
@@ -43,8 +43,8 @@ main workflow.
 | 2 | B. Relatedness from genotypes (**done**) | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
 | 3 | C. Targeted gene sets (**done**) | High power per test, cheap once the list exists | minutes |
 | 4 | D. Reference methylome (**first pass done**) | Certain output, independent of treatment | about an hour |
-| 5 | E. Variability between fish | Cheap, exploratory | minutes |
-| 6 | F. Sex-associated methylation | Mostly done, needs write-up | minutes |
+| 5 | E. Variability between fish (**done**) | Cheap, exploratory | minutes |
+| 6 | F. Sex-associated methylation (**done**) | Mostly done, needs write-up | minutes |
 | 7 | G. Pairing with expression | Depends on data we may not have | unknown |
 
 ---
@@ -224,6 +224,13 @@ CpGs have no reads in a single library; the pooled fraction needs measuring.
 
 ## E. Variability between fish
 
+**Status: done 2026-11-28** (`code/15-variability.sh`; results on gannet under
+`output/variability/`). No difference between treatment groups: between-fish
+spread beyond read sampling is about 4.0 points in G1 and 3.95 in G2 and G6
+(infected against control p = 0.46, G6 against G2 p = 0.98, 500 label
+shuffles within genetic group). The absolute value is overstated by uneven
+CpG coverage within windows; only the group comparison is meaningful.
+
 **Question.** Does infection change how variable methylation is between fish,
 even where means do not differ?
 
@@ -245,6 +252,13 @@ include polymorphic CpGs (see B).
 ---
 
 ## F. Sex-associated methylation
+
+**Update 2026-11-28: done.** Shuffling sex within genetic group (20 runs) gives
+151 to 366 windows at FDR 0.05, median 224; the observed 129 is below every
+shuffled run, so there is no sex signal beyond chance at window level. The
+windows are scattered and none is near *sdY* (windows there are excluded
+because females have no reads). Table: `output/dss/perm-sex/permutations.tsv`;
+the windows themselves: `output/dss/ref/covariate_sex_sdYM.sig.tsv`.
 
 **Status.** Partly done. Sex is called for every fish from reads at *sdY*
 (6 males, 12 females; `data/samples.tsv`). The DSS runs already test sex as a
