@@ -58,9 +58,16 @@ cluster p = 0.02). It is unrelated to conversion, absent in unmethylated
 windows, and uniform: all 29 chromosomes (0.55 to 0.68), gene bodies, and
 intermediate and highly methylated windows alike. G2 and G6 do not differ.
 A uniform shift points to cell composition or a handling difference between
-control and infected groups, not to regulation of particular loci. Open:
-whether control and infected fish were sampled or extracted separately, and
-rerunning the window test with the global shift allowed for.
+control and infected groups, not to regulation of particular loci.
+
+The window test was rerun with overall methylation per library as a covariate
+(`global_meth` in `data/samples.tsv`; `output/dss/perm-global-adj/`), with 20
+label permutations: G2 vs G1 274 windows against a chance median of 269,
+G6 vs G2 244 against 246, G6 vs G1 339 against 242 (matched by 1 of 20
+shuffles). The skew towards higher methylation in infected fish disappeared.
+The earlier excess for G2 against control was therefore the global shift; a
+small excess remains for G6 against control. Open: whether control and
+infected fish were sampled or extracted separately.
 
 **Question.** Is overall CpG methylation higher in infected fish than in controls?
 
