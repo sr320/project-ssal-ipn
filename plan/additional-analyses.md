@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Item A is done.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A and B are done.
 
 ## Why this plan exists
 
@@ -40,7 +40,7 @@ main workflow.
 | Order | Analysis | Why this position | Compute |
 |---|---|---|---|
 | 1 | A. Global methylation shift (**done**) | Cheap, bears directly on treatment | minutes |
-| 2 | B. Relatedness from genotypes | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
+| 2 | B. Relatedness from genotypes (**done**) | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
 | 3 | C. Targeted gene sets | High power per test, cheap once the list exists | minutes |
 | 4 | D. Reference methylome | Certain output, independent of treatment | about an hour |
 | 5 | E. Variability between fish | Cheap, exploratory | minutes |
@@ -102,6 +102,17 @@ feature counts; no job needed, or one short ckpt job).
 ---
 
 ## B. Relatedness from genotypes: are the two clusters family?
+
+**Status: done 2026-11-28** (`code/12-genotypes.sh`, `code/12b-call-variants.sh`,
+`code/12-relatedness.R`; results on gannet under `output/geno/relatedness/`).
+Yes: the fish form two genetic groups of nine. From 263,263 SNPs on five
+chromosomes, pairs within a group differ at 31-45% of sites (one read drawn
+per fish) and pairs between groups at 46-52%, with no overlap; the genetic
+axis correlates with methylation PC2 at r = -0.78. The groups match the QC
+clusters for 17 of 18 fish; `G1_HK5` is genetically in group B. Recorded as
+`genetic_group` in `data/samples.tsv`. Not done: step 4 below (masking
+polymorphic CpGs and rerunning the window test), and whether the groups are
+families or strains (question for the collaborator).
 
 **Question.** Do the two QC clusters correspond to genetic groups (families or
 crosses)?
