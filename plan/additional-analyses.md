@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Item A is done.
 
 ## Why this plan exists
 
@@ -39,7 +39,7 @@ main workflow.
 
 | Order | Analysis | Why this position | Compute |
 |---|---|---|---|
-| 1 | A. Global methylation shift | Cheap, bears directly on treatment | minutes |
+| 1 | A. Global methylation shift (**done**) | Cheap, bears directly on treatment | minutes |
 | 2 | B. Relatedness from genotypes | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
 | 3 | C. Targeted gene sets | High power per test, cheap once the list exists | minutes |
 | 4 | D. Reference methylome | Certain output, independent of treatment | about an hour |
@@ -50,6 +50,17 @@ main workflow.
 ---
 
 ## A. Global methylation shift after infection
+
+**Status: done 2026-11-28** (`code/11-global-methylation.sh`, results on gannet
+under `output/global/`). Infected minus control is 0.61 points without
+`G1_HK5` (permutation p = 0.004; adjusted for conversion, depth, sex and QC
+cluster p = 0.02). It is unrelated to conversion, absent in unmethylated
+windows, and uniform: all 29 chromosomes (0.55 to 0.68), gene bodies, and
+intermediate and highly methylated windows alike. G2 and G6 do not differ.
+A uniform shift points to cell composition or a handling difference between
+control and infected groups, not to regulation of particular loci. Open:
+whether control and infected fish were sampled or extracted separately, and
+rerunning the window test with the global shift allowed for.
 
 **Question.** Is overall CpG methylation higher in infected fish than in controls?
 
