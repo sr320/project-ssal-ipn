@@ -81,6 +81,7 @@ bash code/07-archive-to-gannet.sh      # only if jobs could not push
 bash code/06-collect-metrics.sh        # then commit and push docs/ and output/
 sbatch code/08-sample-qc.sh            # after all libraries are extracted
 sbatch code/09-dss.sh                  # after sample QC; three model runs
+sbatch code/09b-dss-permute.sh          # 20 null runs with shuffled group labels
 ```
 
 ### Pilot: one library first

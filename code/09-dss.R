@@ -12,6 +12,9 @@
 #   MIN_CPGS   covered CpGs required in every library (default 3)
 #   FDR        significance threshold (default 0.05)
 #   MIN_DIFF   methylation difference, in points, for the "large" count (default 10)
+#   PERMUTE    seed for a null run: group labels are shuffled among libraries that
+#              share the same covariate values (default 0 = real labels)
+#   SUMMARY_ONLY  1 = write only summary.tsv (used for permutations)
 #
 # Writes to out_dir/run_name:
 #   <contrast>.windows.tsv.gz   every tested window: group means, difference, stat, p, FDR
@@ -32,6 +35,8 @@ min_reads <- as.integer(Sys.getenv("MIN_READS", "10"))
 min_cpgs <- as.integer(Sys.getenv("MIN_CPGS", "3"))
 fdr_cut <- as.numeric(Sys.getenv("FDR", "0.05"))
 min_diff <- as.numeric(Sys.getenv("MIN_DIFF", "10"))
+permute <- as.integer(Sys.getenv("PERMUTE", "0"))
+summary_only <- Sys.getenv("SUMMARY_ONLY", "0") == "1"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 lib <- Sys.getenv("R_LIBS_USER")
@@ -55,6 +60,20 @@ miss <- setdiff(vars, names(ss)); if (length(miss)) stop("not in sample sheet: "
 design <- as.data.frame(lapply(ss[vars], factor)); rownames(design) <- libs
 if (!"group" %in% vars) stop("the model must contain 'group'")
 groups <- levels(design$group)
+kept_labels <- NA
+if (permute > 0) {
+  # Shuffle group labels within strata of the other model terms, so the
+  # covariates keep their real values and their balance across groups.
+  set.seed(permute)
+  others <- setdiff(vars, "group")
+  strata <- if (length(others)) interaction(design[others], drop = TRUE) else factor(rep(1, nrow(design)))
+  real <- design$group
+  for (s in levels(strata)) { i <- which(strata == s); if (length(i) > 1) design$group[i] <- real[i][sample(length(i))] }
+  kept_labels <- sum(design$group == real)
+  write.table(data.frame(sample = libs, real = real, permuted = design$group), file.path(out_dir, "labels.tsv"),
+              sep = "\t", quote = FALSE, row.names = FALSE)
+  message("permutation ", permute, ": ", kept_labels, " of ", length(libs), " libraries keep their real label")
+}
 print(table(design))
 
 # ---- windows ---------------------------------------------------------------
@@ -124,10 +143,12 @@ one <- function(name, res, a = NULL, b = NULL) {
                     p_below_0.001 = sum(p < 0.001), expected_p_below_0.001 = round(nrow(out) * 0.001),
                     lambda = round(median(qchisq(p, 1, lower.tail = FALSE)) / qchisq(0.5, 1), 3))
   if (!is.null(a)) {
+    if (!summary_only) {
     gz <- gzfile(file.path(out_dir, paste0(name, ".windows.tsv.gz")), "w")
     write.table(out, gz, sep = "\t", quote = FALSE, row.names = FALSE); close(gz)
     write.table(sig[order(sig$fdr), ], file.path(out_dir, paste0(name, ".sig.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
     write.table(merge_regions(sig), file.path(out_dir, paste0(name, ".regions.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+    }
     row$sig_higher <- sum(sig$diff > 0); row$sig_lower <- sum(sig$diff < 0)
     row$sig_large <- sum(abs(sig$diff) >= min_diff)
     row$median_abs_diff_sig <- if (nrow(sig)) round(median(abs(sig$diff)), 2) else NA
@@ -147,8 +168,10 @@ if (length(groups) > 2) for (i in 2:(length(groups) - 1)) for (j in (i + 1):leng
 for (k in cn[!grepl("^group|Intercept", cn)]) one(paste0("covariate_", k), test_coef(k))   # how much the covariates matter
 
 summ <- do.call(rbind, summ)
+summ$permutation <- permute; summ$libraries_keeping_label <- kept_labels
 write.table(summ, file.path(out_dir, "summary.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 
+if (!summary_only) {
 pdf(file.path(out_dir, "run.pdf"), width = 9, height = 4.5)
 for (nm in names(plots)) {
   d <- plots[[nm]]; par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
@@ -164,4 +187,5 @@ for (nm in names(plots)) {
   }
 }
 invisible(dev.off())
+}
 cat("\n"); print(summ, row.names = FALSE)

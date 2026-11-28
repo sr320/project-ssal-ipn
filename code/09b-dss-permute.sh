@@ -1,0 +1,49 @@
+#!/bin/bash
+#SBATCH --job-name=09b-dss-perm
+#SBATCH --account=srlab
+#SBATCH --partition=ckpt-all
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=16G
+#SBATCH --time=2:00:00
+#SBATCH --array=1-20
+#SBATCH --output=logs/%x_%A_%a.out
+# Null runs for code/09-dss.sh: the same model on the same windows with the
+# group labels shuffled, to measure how many windows pass FDR 0.05 when
+# there is no treatment effect. Labels are shuffled among libraries that
+# share the same covariate values (QC cluster and sex), so the covariates
+# stay real. One permutation per array task; only summary.tsv is kept.
+#
+# Defaults match the reference run without the outlier library:
+#   ~ group + qc_cluster + sex_sdY, without G1_HK5
+# Other settings:
+#   sbatch --export=ALL,EXCLUDE=,FORMULA=group,SET=group-only code/09b-dss-permute.sh
+# Each task rebuilds dss/perm-<SET>/permutations.tsv from the finished
+# permutations and pushes it to gannet.
+set -uo pipefail
+source code/00-config.sh
+TILE=${TILE:-1000}
+TILES=$QC/sample-qc/tiles-$TILE
+DSS=$WORK/dss
+SET=${SET:-no-G1_HK5}
+FORMULA=${FORMULA-group + qc_cluster + sex_sdY}
+EXCLUDE=${EXCLUDE-G1_HK5}
+n=${SLURM_ARRAY_TASK_ID:-1}
+RUN=perm-$SET/p$(printf %03d "$n")
+mkdir -p "$DSS/perm-$SET" logs
+
+if [ ! -f "$DSS/$RUN/done" ]; then
+  run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="$FORMULA" EXCLUDE="$EXCLUDE" PERMUTE="$n" SUMMARY_ONLY=1 \
+    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" \
+    Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
+  touch "$DSS/$RUN/done"
+fi
+
+# combined table of every finished permutation (header once)
+tmp=$(mktemp "$DSS/perm-$SET/.permutations.XXXXXX")
+first=1
+for f in "$DSS/perm-$SET"/p*/summary.tsv; do
+  [ -f "$(dirname "$f")/done" ] || continue
+  if [ "$first" = 1 ]; then cat "$f"; first=0; else tail -n +2 "$f"; fi
+done > "$tmp" && mv "$tmp" "$DSS/perm-$SET/permutations.tsv"
+to_gannet "dss/perm-$SET/permutations.tsv" || echo "push to gannet failed; table stays in $DSS/perm-$SET"
