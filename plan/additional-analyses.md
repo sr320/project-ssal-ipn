@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A and B are done.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B and C are done.
 
 ## Why this plan exists
 
@@ -41,7 +41,7 @@ main workflow.
 |---|---|---|---|
 | 1 | A. Global methylation shift (**done**) | Cheap, bears directly on treatment | minutes |
 | 2 | B. Relatedness from genotypes (**done**) | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
-| 3 | C. Targeted gene sets | High power per test, cheap once the list exists | minutes |
+| 3 | C. Targeted gene sets (**done**) | High power per test, cheap once the list exists | minutes |
 | 4 | D. Reference methylome | Certain output, independent of treatment | about an hour |
 | 5 | E. Variability between fish | Cheap, exploratory | minutes |
 | 6 | F. Sex-associated methylation | Mostly done, needs write-up | minutes |
@@ -145,6 +145,18 @@ collaborator's pedigree or cross records would answer this faster; ask first.
 ---
 
 ## C. Targeted tests on pre-specified genes
+
+**Status: done 2026-11-28** (`data/target-genes.tsv` and its rules, committed
+before testing; `code/13-target-genes.sh`; results on gannet under
+`output/targets/`). 335 genes on the list, 272 gene bodies and 222 promoters
+tested. No gene passes within-list FDR 0.05 in both models, and the number of
+list genes with p < 0.01 matches random gene sets in every contrast. One hint:
+in gene bodies for G6 vs G2, list genes have slightly larger test statistics
+than random sets (p = 0.02 and 0.01), carried by interferon genes; 6 of 84
+set-level tests are below 0.05 where about 4 are expected. The list was built
+from annotation descriptions and has not been reviewed by the collaborators.
+The IPNV locus is defined as the genes within 200 kb of `ula1` and the two
+B-cadherin genes on NC_059467.1, not as in step 1 below.
 
 **Question.** Do genes with a prior reason to respond to IPNV differ between
 groups, when only those genes are tested?
