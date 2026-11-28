@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B and C are done.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B and C are done, and D has a first pass.
 
 ## Why this plan exists
 
@@ -42,7 +42,7 @@ main workflow.
 | 1 | A. Global methylation shift (**done**) | Cheap, bears directly on treatment | minutes |
 | 2 | B. Relatedness from genotypes (**done**) | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
 | 3 | C. Targeted gene sets (**done**) | High power per test, cheap once the list exists | minutes |
-| 4 | D. Reference methylome | Certain output, independent of treatment | about an hour |
+| 4 | D. Reference methylome (**first pass done**) | Certain output, independent of treatment | about an hour |
 | 5 | E. Variability between fish | Cheap, exploratory | minutes |
 | 6 | F. Sex-associated methylation | Mostly done, needs write-up | minutes |
 | 7 | G. Pairing with expression | Depends on data we may not have | unknown |
@@ -185,6 +185,18 @@ feature IDs to keep) or a filter step before it.
 ---
 
 ## D. Reference head kidney methylome
+
+**Status: first pass done 2026-11-28** (`code/14-pool-methylome.sh`,
+`code/14-methylome-summary.R`; results on gannet under `output/methylome/`).
+Pooled over the 17 libraries other than `G1_HK5`: 45.3 of 49.0 million CpGs
+have reads, 39.0 million have ten or more (80%), mean depth 36.7x over covered
+CpGs; overall methylation 84.6%; 81.3% of CpGs highly methylated, 13.4%
+intermediate, 5.4% unmethylated. Methylation falls to 16% just downstream of
+the start of protein-coding genes. Delivered: per-CpG table for five pools,
+bedGraph tracks, gene-start and gene-body profiles, promoter and gene body
+methylation per gene. Not done: step 3 (duplicated gene pairs; needs a list
+of ohnolog pairs), repeats (needs a repeat annotation), calling unmethylated
+regions, bigWig tracks.
 
 **Question.** What does the methylation landscape of Atlantic salmon head
 kidney look like on Ssal_v3.1?
