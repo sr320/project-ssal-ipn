@@ -154,7 +154,7 @@ for (nm in names(plots)) {
   d <- plots[[nm]]; par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
   hist(d$pval, breaks = 50, col = "grey70", border = "white", main = paste(nm, "p-values"), xlab = "p")
   if (!is.null(d$diff)) {
-    k <- if (nrow(d) > 2e5) sample(nrow(d), 2e5) else seq_len(nrow(d)); k <- union(k, which(d$fdr < fdr_cut))
+    k <- if (nrow(d) > 2e4) sample(nrow(d), 2e4) else seq_len(nrow(d)); k <- union(k, which(d$fdr < fdr_cut))   # subsample: keeps the PDF small
     plot(d$diff[k], -log10(d$pval[k]), pch = 16, cex = 0.3, col = ifelse(d$fdr[k] < fdr_cut, "#b84a4a", "#00000030"),
          xlab = "Difference in pooled methylation (points)", ylab = "-log10 p",
          main = paste0(sum(d$fdr < fdr_cut), " windows at FDR < ", fdr_cut))
