@@ -2,8 +2,9 @@
    status: done | running | next | planned | blocked
    level:  serious | warning | info | resolved                        */
 const DATA = {
-  updated: "2026-11-28 07:46 PST, gene and promoter level tests: no differences beyond chance",
+  updated: "2026-11-28 07:54 PST, plan for additional analyses added; depth check running",
   reports: [
+    { href: "https://github.com/sr320/project-ssal-ipn/blob/main/plan/additional-analyses.md", label: "Plan: additional analyses from the current data" },
     // Extra links for the Resources list. MultiQC links are added
     // automatically once code/06-collect-metrics.sh has pushed the reports.
   ],

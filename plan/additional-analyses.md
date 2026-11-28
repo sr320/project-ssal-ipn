@@ -1,0 +1,242 @@
+# Additional analyses from the current data
+
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted.
+
+## Why this plan exists
+
+The 18 head kidney WGBS libraries have about 2× per CpG each (1.7–2.4×). With
+that depth the treatment comparison gave:
+
+- a modest excess of 1 kb windows against control (343 and 320 at FDR 0.05,
+  about 210 expected by chance from label permutations);
+- nothing between the two infected groups (197 against about 210);
+- nothing beyond chance at gene or promoter level;
+- two sources of variation larger than treatment: the outlier `G1_HK5`
+  (about 3 points less methylated genome-wide) and an unexplained split of the
+  libraries into two clusters (3,000–4,350 windows differ).
+
+The libraries themselves are sound (low duplication, about 99% conversion, one
+flowcell and lane). This plan lists what else the existing data can support,
+without new sequencing. Results and limits so far are on the
+[dashboard](https://sr320.github.io/project-ssal-ipn/).
+
+## What is already on hand
+
+| Item | Where |
+|---|---|
+| Strand-merged CpG coverage per library | Hyak `methylation/*.merged_CpG_evidence.cov.gz`; gannet `output/methylation/` |
+| Deduplicated BAMs | gannet `output/dedup/*.deduplicated.bam` (moved off Hyak) |
+| Read counts per 1 kb window, gene and promoter | Hyak `qc/sample-qc/tiles-1000/`, `features/gene/`, `features/promoter/` |
+| Annotation (NCBI GTF, 65,350 genes) | Hyak `/gscratch/srlab/sr320/project-ssal-ipn/genome/` |
+| Sample sheet with group, sex (`sex_sdY`) and QC cluster (`qc_cluster`) | `data/samples.tsv` |
+| DSS model, permutation and downsampling machinery | `code/09-dss.R`, `code/09-dss.sh`, `code/09b-dss-permute.sh` |
+
+All heavy steps run on Hyak (ckpt first), read from gannet when files are no
+longer on scrubbed, and push results to gannet under `output/`, as in the
+main workflow.
+
+## Order of work
+
+| Order | Analysis | Why this position | Compute |
+|---|---|---|---|
+| 1 | A. Global methylation shift | Cheap, bears directly on treatment | minutes |
+| 2 | B. Relatedness from genotypes | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
+| 3 | C. Targeted gene sets | High power per test, cheap once the list exists | minutes |
+| 4 | D. Reference methylome | Certain output, independent of treatment | about an hour |
+| 5 | E. Variability between fish | Cheap, exploratory | minutes |
+| 6 | F. Sex-associated methylation | Mostly done, needs write-up | minutes |
+| 7 | G. Pairing with expression | Depends on data we may not have | unknown |
+
+---
+
+## A. Global methylation shift after infection
+
+**Question.** Is overall CpG methylation higher in infected fish than in controls?
+
+**What we have.** A first look, not yet checked: mean methylation is 84.18% in
+G1 (without `G1_HK5`), 84.83% in G2 and 84.74% in G6. Infected against control:
+p = 0.02 (t-test) and 0.01 (rank test) without `G1_HK5`; p = 0.07 (t-test)
+with it. G2 against G6: p = 0.65. In the window test, significant windows were
+mostly higher in infected fish (266 against 77 for G2 vs G1), which a small
+global shift would produce.
+
+**Method.**
+1. Per library, methylation over all CpGs and separately by context: promoters,
+   gene bodies, intergenic, repeats if a repeat annotation is available, and by
+   window methylation class (low, intermediate, high).
+2. Model methylation by group with conversion rate (non-CpG methylation),
+   mean depth, sex and QC cluster as covariates; repeat without `G1_HK5`.
+3. Check whether the shift is uniform across chromosomes and contexts. A
+   uniform shift points to conversion or cell composition; a shift confined to
+   some contexts points to biology.
+4. Permute group labels for an empirical p-value.
+
+**Output.** One table and one figure per context; a finding on the dashboard.
+
+**Caveats.** Seventeen or eighteen values; a 0.6 point difference is the same
+size as library-to-library variation in conversion. Head kidney is a mixed
+tissue, so a shift may be a change in cell composition and not in methylation
+within cells. This cannot be separated with these data alone.
+
+**Script to write.** `code/11-global-methylation.R` (reads the window and
+feature counts; no job needed, or one short ckpt job).
+
+---
+
+## B. Relatedness from genotypes: are the two clusters family?
+
+**Question.** Do the two QC clusters correspond to genetic groups (families or
+crosses)?
+
+**Method.**
+1. Call variants from the deduplicated BAMs with a bisulfite-aware caller
+   (candidates: BISCUIT `pileup`, Bis-SNP, or `bcftools` restricted to
+   positions and strands not affected by conversion). Check what the lab
+   container has before choosing.
+2. At 2× per fish, individual genotypes are unreliable. Use genotype
+   likelihoods for pairwise relatedness (for example ANGSD with NGSrelate, or
+   a simple identity-by-state on sites covered in both fish), not hard calls.
+3. Cluster fish on relatedness and compare with `qc_cluster`, treatment group
+   and sex.
+4. If clusters match genetic groups: mask or model C/T and G/A variant CpGs,
+   which read as methylation differences, and rerun the window test.
+
+**Input.** BAMs are on gannet only; fetch one at a time to scrubbed, as the
+main pipeline does, and delete after use.
+
+**Output.** Relatedness matrix, a figure against the QC clusters, and a list
+of CpGs that are polymorphic in this population.
+
+**Caveats.** Low depth limits resolution to close relatives (full or half
+sibs), which is what family structure in a hatchery cohort would be. The
+collaborator's pedigree or cross records would answer this faster; ask first.
+
+**Scripts to write.** `code/12-genotypes.sh` (ckpt array, 18), `code/12-relatedness.R`.
+
+---
+
+## C. Targeted tests on pre-specified genes
+
+**Question.** Do genes with a prior reason to respond to IPNV differ between
+groups, when only those genes are tested?
+
+**Method.**
+1. Fix the list before looking at results: interferon pathway and
+   interferon-stimulated genes (for example `mx`, `irf` family, `stat1`,
+   `isg15`, `rsad2`/viperin, `ifit`), antigen presentation, and the IPNV
+   resistance locus (`cdh1` region on ssa26) with its neighbours. Record the
+   list and its source in `data/target-genes.tsv`.
+2. Reuse the gene and promoter counts and the DSS model (group + QC cluster +
+   sex, without `G1_HK5`), restricted to the list; FDR within the list.
+3. Permute labels as in `09b-dss-permute.sh` for the chance rate.
+4. Also test the list as a set: is the distribution of test statistics for the
+   list shifted against all genes?
+
+**Output.** A table per contrast for the list; one set-level test per contrast.
+
+**Caveats.** The choice of list is the analysis; it must be fixed first and
+kept in the repo. Many salmon immune genes are duplicated, and unique mapping
+is lower in duplicated regions.
+
+**Script to write.** Small addition to `code/09-dss.R` (an optional list of
+feature IDs to keep) or a filter step before it.
+
+---
+
+## D. Reference head kidney methylome
+
+**Question.** What does the methylation landscape of Atlantic salmon head
+kidney look like on Ssal_v3.1?
+
+**Method.**
+1. Sum counts over the six libraries of each group (about 12× per CpG) and
+   over all 18 (about 36×); leave out `G1_HK5` in a second version.
+2. Describe: distribution of CpG methylation; methylation by feature
+   (promoter, first exon, gene body, intergenic, CpG islands, repeats);
+   profile across gene bodies and around the gene start; unmethylated and
+   low-methylated regions as candidate regulatory elements.
+3. Duplicated gene pairs from the salmonid whole-genome duplication: compare
+   promoter and gene body methylation within pairs.
+4. Publish pooled bedGraph or bigWig tracks on gannet for genome browsers.
+
+**Output.** Tracks, summary tables and figures; a candidate data note.
+
+**Caveats.** Pooled data average over fish, sexes and treatments. About 30% of
+CpGs have no reads in a single library; the pooled fraction needs measuring.
+
+**Scripts to write.** `code/13-pool-coverage.sh` (ckpt job),
+`code/13-methylome-summary.R`.
+
+---
+
+## E. Variability between fish
+
+**Question.** Does infection change how variable methylation is between fish,
+even where means do not differ?
+
+**Method.**
+1. Per window (10 or more reads in every library), estimate between-fish
+   dispersion within each group from the beta-binomial fit, which separates
+   biological spread from read sampling.
+2. Compare dispersion between groups (infected against control), with
+   permutations for the chance rate.
+3. Report the most variable windows across all fish as candidate
+   genetically or developmentally variable regions.
+
+**Caveats.** At 2× per CpG, dispersion estimates are noisy and tied to depth;
+compare groups only on windows with similar depth. Variable windows will
+include polymorphic CpGs (see B).
+
+**Script to write.** `code/14-variability.R`.
+
+---
+
+## F. Sex-associated methylation
+
+**Status.** Partly done. Sex is called for every fish from reads at *sdY*
+(6 males, 12 females; `data/samples.tsv`). The DSS runs already test sex as a
+covariate: 129–213 windows at FDR 0.05, against a chance rate that has been
+measured for group but not yet for sex.
+
+**Remaining.**
+1. Permute sex labels for the chance rate.
+2. Describe the windows: location, the *sdY* region on NC_059444.1, known sex
+   chromosome regions.
+3. Note the imbalance: 3 males in G1, 1 in G2, 2 in G6.
+
+**Script to write.** A permutation mode for a covariate in `code/09-dss.R`.
+
+---
+
+## G. Pairing methylation with expression
+
+**Question.** Does promoter or gene body methylation track expression across
+fish?
+
+**Depends on.** RNA-seq (or qPCR) from the same fish and tissue. Not known to
+exist; ask the collaborator.
+
+**Method, if data exist.** Per gene, correlate promoter methylation with
+expression across fish, with treatment group, sex and QC cluster as
+covariates; then test whether genes differentially expressed after infection
+show methylation differences, as a targeted set (see C).
+
+---
+
+## Questions for the collaborator
+
+These unblock several items above.
+
+1. Family or cross of each fish (B, and the two-cluster finding).
+2. Extraction and library preparation batches (the two-cluster finding).
+3. Anything different about the fish or sample behind `G1_HK5`.
+4. Whether RNA-seq or other data exist for the same fish (G).
+5. Whether the libraries can be sequenced deeper, and at what cost (the
+   downsampling check in progress on Nov 28 informs whether that is worthwhile).
+
+## Not possible with these data
+
+- Detecting the virus: IPNV is an RNA virus and these are DNA libraries.
+- Single-CpG calls per fish: 9–17% of CpGs have five or more reads per library.
+- Separating cell-composition change from methylation change within cells:
+  that needs cell-type reference methylomes or sorted cells.

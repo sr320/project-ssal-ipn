@@ -160,3 +160,8 @@ The trimming and Bismark settings come from the tested scripts in [project-salmo
 - Steps and issues: edit `docs/data.js`.
 - Per-library numbers: `bash code/06-collect-metrics.sh` on klone rewrites `docs/metrics.js`, including the gannet links.
 - Commit and push; GitHub Pages serves `docs/` from `main` (Settings → Pages → Deploy from a branch → `main` / `docs`).
+
+## Additional analyses
+
+What else the current data can support without new sequencing (global methylation shift, relatedness, targeted gene sets, a reference methylome, variability, sex, pairing with expression) is planned in [plan/additional-analyses.md](plan/additional-analyses.md).
+
