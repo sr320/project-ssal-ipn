@@ -45,5 +45,5 @@ first=1
 for f in "$DSS/perm-$SET"/p*/summary.tsv; do
   [ -f "$(dirname "$f")/done" ] || continue
   if [ "$first" = 1 ]; then cat "$f"; first=0; else tail -n +2 "$f"; fi
-done > "$tmp" && mv "$tmp" "$DSS/perm-$SET/permutations.tsv"
+done > "$tmp" && chmod 644 "$tmp" && mv "$tmp" "$DSS/perm-$SET/permutations.tsv"   # mktemp files are private; gannet serves it
 to_gannet "dss/perm-$SET/permutations.tsv" || echo "push to gannet failed; table stays in $DSS/perm-$SET"
