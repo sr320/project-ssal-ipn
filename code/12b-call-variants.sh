@@ -28,11 +28,17 @@ keep=$([ "$st" = CT ] && echo 'REF="A" || REF="G"' || echo 'REF="C" || REF="T"')
 mkdir -p "$GENO/calls" "$GENO/ref" logs
 for s in $(all_samples); do [ -f "$GENO/bam/$s.done" ] || { echo "run code/12-genotypes.sh first ($s missing)"; exit 1; }; done
 
-# uncompressed, indexed reference on scrubbed; one task builds it, the others wait
+# Uncompressed, indexed reference on scrubbed. Tasks start together on
+# different nodes and file locks are not reliable across nodes here, so each
+# task that finds no index builds its own copy under a unique name and moves
+# it into place; the copies are identical, so whichever lands last is fine.
 ref=$GENO/ref/Ssal_v3.1.fa
-( flock 9
-  if [ ! -s "$ref.fai" ]; then zcat "$GENOME_DIR"/*.fa.gz > "$ref.part" && mv "$ref.part" "$ref" && run samtools faidx "$ref"; fi
-) 9> "$GENO/ref/.lock"
+if [ ! -s "$ref.fai" ]; then
+  tmp=$GENO/ref/.build.$(hostname).$$
+  mkdir -p "$tmp" && zcat "$GENOME_DIR"/*.fa.gz > "$tmp/Ssal_v3.1.fa" && run samtools faidx "$tmp/Ssal_v3.1.fa" \
+    && { [ -s "$ref.fai" ] || { mv "$tmp/Ssal_v3.1.fa" "$ref" && mv "$tmp/Ssal_v3.1.fa.fai" "$ref.fai"; }; }
+  rm -rf "${tmp:?}"
+fi
 [ -s "$ref.fai" ] || { echo "no reference index"; exit 1; }
 
 out=$GENO/calls/$chr.$st.tsv.gz
@@ -48,8 +54,9 @@ echo "$chr $st: $(zcat "$out" | wc -l) SNPs"
 
 # when every table exists, compute relatedness (first task to see that does it)
 for c in "${GENO_CHRS[@]}"; do for t in CT GA; do [ -f "$GENO/calls/$c.$t.tsv.gz.done" ] || exit 0; done; done
-( flock -n 9 || exit 0
-  [ -f "$GENO/relatedness/done" ] && exit 0
+mkdir "$GENO/calls/.relatedness.lock.d" 2>/dev/null || exit 0     # mkdir is atomic: one task proceeds
+if [ ! -f "$GENO/relatedness/done" ]; then
   run Rscript code/12-relatedness.R "$SAMPLES" "$GENO/calls" "$GENO/relatedness" "$QC/sample-qc/sample-summary.tsv" && touch "$GENO/relatedness/done"
-) 9> "$GENO/calls/.relatedness.lock"
+fi
+rmdir "$GENO/calls/.relatedness.lock.d"
 to_gannet "geno/relatedness/*.tsv" "geno/relatedness/*.pdf" "geno/relatedness/*.png" || echo "push to gannet failed"
