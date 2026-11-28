@@ -231,8 +231,10 @@ These unblock several items above.
 2. Extraction and library preparation batches (the two-cluster finding).
 3. Anything different about the fish or sample behind `G1_HK5`.
 4. Whether RNA-seq or other data exist for the same fish (G).
-5. Whether the libraries can be sequenced deeper, and at what cost (the
-   downsampling check in progress on Nov 28 informs whether that is worthwhile).
+5. Whether the libraries can be sequenced deeper, and at what cost. The
+   downsampling check of Nov 28 found that the excess of windows against
+   control grows with depth (about 3, 17 and 77 windows at a quarter, a half
+   and full depth), while G6 vs G2 shows no excess at any depth.
 
 ## Not possible with these data
 
