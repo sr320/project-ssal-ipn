@@ -15,6 +15,9 @@
 #   PERMUTE    seed for a null run: group labels are shuffled among libraries that
 #              share the same covariate values (default 0 = real labels)
 #   SUMMARY_ONLY  1 = write only summary.tsv (used for permutations)
+#   DOWNSAMPLE fraction of reads to keep (default 1). Counts are thinned at random
+#              after the MIN_READS filter, so every depth tests the same loci.
+#              DS_SEED (default 1) fixes the thinning, independent of PERMUTE.
 #   FEATURES   feature table from code/10-features.sh. When set, the loci are
 #              genes or promoters instead of windows: tiles_dir then holds
 #              per-library counts keyed by feature index, results carry the
@@ -42,6 +45,8 @@ min_diff <- as.numeric(Sys.getenv("MIN_DIFF", "10"))
 permute <- as.integer(Sys.getenv("PERMUTE", "0"))
 summary_only <- Sys.getenv("SUMMARY_ONLY", "0") == "1"
 features_file <- Sys.getenv("FEATURES", "")
+downsample <- as.numeric(Sys.getenv("DOWNSAMPLE", "1"))
+ds_seed <- as.integer(Sys.getenv("DS_SEED", "1"))
 feat <- if (nzchar(features_file)) read.delim(features_file, quote = "", stringsAsFactors = FALSE) else NULL
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -100,6 +105,18 @@ o <- order(ref$chr, ref$start); keys <- keys[o]; ref <- ref[o, ]
 X <- sapply(libs, function(s) tl[[s]]$meth[match(keys, tl[[s]]$key)])
 N <- sapply(libs, function(s) tl[[s]]$total[match(keys, tl[[s]]$key)])
 rm(tl); invisible(gc())
+
+if (downsample < 1) {
+  # Keep each read with probability `downsample`; the methylated reads kept
+  # are a random draw from the reads kept (hypergeometric).
+  set.seed(ds_seed)
+  N2 <- matrix(rbinom(length(N), N, downsample), nrow(N), dimnames = dimnames(N))
+  X2 <- matrix(rhyper(length(N), X, N - X, N2), nrow(N), dimnames = dimnames(N))
+  ok <- rowSums(N2 == 0) == 0
+  N <- N2[ok, , drop = FALSE]; X <- X2[ok, , drop = FALSE]; ref <- ref[ok, ]; keys <- keys[ok]
+  rm(N2, X2)
+  message("downsampled to ", downsample, ": ", nrow(N), " loci kept, median reads per library and locus ", median(N))
+}
 
 bs <- makeBSseqData(lapply(libs, function(s) data.frame(chr = ref$chr, pos = ref$start + 1, N = N[, s], X = X[, s])), libs)
 
@@ -176,6 +193,7 @@ for (k in cn[!grepl("^group|Intercept", cn)]) one(paste0("covariate_", k), test_
 
 summ <- do.call(rbind, summ)
 summ$permutation <- permute; summ$libraries_keeping_label <- kept_labels
+summ$downsample <- downsample; summ$median_reads <- median(N)
 write.table(summ, file.path(out_dir, "summary.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 
 if (!summary_only) {
