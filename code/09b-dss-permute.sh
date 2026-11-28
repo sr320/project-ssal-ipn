@@ -21,6 +21,9 @@
 # Depth check: thin the reads and repeat, real labels as task 0. The read
 # filter applies before thinning, so all depths test the same windows:
 #   for f in 1 0.5 0.25; do sbatch --array=0-20 --export=ALL,SET=depth-$f,DOWNSAMPLE=$f,MIN_READS=20 code/09b-dss-permute.sh; done
+# Chance rate for the sex test (shuffle sex within genetic group; cells of
+# treatment by genetic group are too small to shuffle within):
+#   sbatch --array=0-20 --export="ALL,SET=sex,PERMUTE_VAR=sex_sdY,PERMUTE_STRATA=genetic_group,FORMULA=group + genetic_group + sex_sdY" code/09b-dss-permute.sh
 # Other settings:
 #   sbatch --export=ALL,EXCLUDE=,FORMULA=group,SET=group-only code/09b-dss-permute.sh
 # Each task rebuilds dss/perm-<SET>/permutations.tsv from the finished
@@ -45,7 +48,7 @@ mkdir -p "$DSS/perm-$SET" logs
 
 if [ ! -f "$DSS/$RUN/done" ]; then
   run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="$FORMULA" EXCLUDE="$EXCLUDE" PERMUTE="$n" SUMMARY_ONLY=1 \
-    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" DOWNSAMPLE="${DOWNSAMPLE:-1}" \
+    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" DOWNSAMPLE="${DOWNSAMPLE:-1}" PERMUTE_VAR="${PERMUTE_VAR:-group}" PERMUTE_STRATA="${PERMUTE_STRATA:-}" \
     Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
   touch "$DSS/$RUN/done"
 fi

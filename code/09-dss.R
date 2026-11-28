@@ -17,6 +17,10 @@
 #   MIN_DIFF   methylation difference, in points, for the "large" count (default 10)
 #   PERMUTE    seed for a null run: group labels are shuffled among libraries that
 #              share the same covariate values (default 0 = real labels)
+#   PERMUTE_VAR  which factor PERMUTE shuffles (default group); e.g. sex_sdY for
+#              the chance rate of the sex test
+#   PERMUTE_STRATA  factors within which labels are shuffled (default: all other
+#              factors in the model; "none" shuffles freely)
 #   SUMMARY_ONLY  1 = write only summary.tsv (used for permutations)
 #   DOWNSAMPLE fraction of reads to keep (default 1). Counts are thinned at random
 #              after the MIN_READS filter, so every depth tests the same loci.
@@ -47,6 +51,7 @@ fdr_cut <- as.numeric(Sys.getenv("FDR", "0.05"))
 min_diff <- as.numeric(Sys.getenv("MIN_DIFF", "10"))
 permute <- as.integer(Sys.getenv("PERMUTE", "0"))
 summary_only <- Sys.getenv("SUMMARY_ONLY", "0") == "1"
+permute_var <- Sys.getenv("PERMUTE_VAR", "group")
 features_file <- Sys.getenv("FEATURES", "")
 downsample <- as.numeric(Sys.getenv("DOWNSAMPLE", "1"))
 ds_seed <- as.integer(Sys.getenv("DS_SEED", "1"))
@@ -83,12 +88,15 @@ if (permute > 0) {
   # Shuffle group labels within strata of the other model terms, so the
   # covariates keep their real values and their balance across groups.
   set.seed(permute)
-  others <- setdiff(vars, c("group", numeric_vars))   # strata from factor covariates only
+  if (!permute_var %in% setdiff(vars, numeric_vars)) stop("PERMUTE_VAR must be a factor in the model")
+  others <- setdiff(vars, c(permute_var, numeric_vars))   # strata from the other factors,
+  ps <- Sys.getenv("PERMUTE_STRATA", "")                   # or only those named in PERMUTE_STRATA ("none" for no strata)
+  if (nzchar(ps)) others <- intersect(others, strsplit(ps, ",")[[1]])
   strata <- if (length(others)) interaction(design[others], drop = TRUE) else factor(rep(1, nrow(design)))
-  real <- design$group
-  for (s in levels(strata)) { i <- which(strata == s); if (length(i) > 1) design$group[i] <- real[i][sample(length(i))] }
-  kept_labels <- sum(design$group == real)
-  write.table(data.frame(sample = libs, real = real, permuted = design$group), file.path(out_dir, "labels.tsv"),
+  real <- design[[permute_var]]
+  for (s in levels(strata)) { i <- which(strata == s); if (length(i) > 1) design[[permute_var]][i] <- real[i][sample(length(i))] }
+  kept_labels <- sum(design[[permute_var]] == real)
+  write.table(data.frame(sample = libs, variable = permute_var, real = real, permuted = design[[permute_var]]), file.path(out_dir, "labels.tsv"),
               sep = "\t", quote = FALSE, row.names = FALSE)
   message("permutation ", permute, ": ", kept_labels, " of ", length(libs), " libraries keep their real label")
 }
@@ -186,6 +194,7 @@ one <- function(name, res, a = NULL, b = NULL) {
     plots[[name]] <<- out[, c("diff", "pval", "fdr")]
   } else {
     row$sig_higher <- NA; row$sig_lower <- NA; row$sig_large <- NA; row$median_abs_diff_sig <- NA
+    if (!summary_only) write.table(sig[order(sig$fdr), ], file.path(out_dir, paste0(name, ".sig.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
     plots[[name]] <<- out[, c("pval", "fdr")]
   }
   summ[[name]] <<- row
