@@ -53,7 +53,8 @@ Gannet holds the data; Hyak (klone) only computes.
 | 7 | Catch-up push of anything jobs could not send | `code/07-archive-to-gannet.sh` | klone login node | |
 | 8 | Sample QC on 1 kb windows: coverage filters, correlation, clustering, PCA, per-chromosome methylation | `code/08-sample-qc.sh` (calls `08-sample-qc.R`) | ckpt job | `output/qc/sample-qc/` |
 | 9 | Differential methylation on 1 kb windows (DSS multi-factor): G2 vs G1, G6 vs G1, G6 vs G2, with QC cluster and sex as covariates; repeated without `G1_HK5` and with group only | `code/09-dss.sh` (calls `09-dss.R`) | ckpt array (3 runs) | `output/dss/<run>/` |
-| 10 | Annotation and enrichment | to write | Hyak job / local | |
+| 10 | Counts per gene and promoter from the NCBI annotation; the same DSS model and permutation check on those units (`UNIT=gene`, `UNIT=promoter`) | `code/10-features.sh`, then `code/09-dss.sh` and `code/09b-dss-permute.sh` | ckpt jobs | `output/features/`, `output/dss/gene-*`, `output/dss/promoter-*` |
+| 11 | Enrichment and interpretation | to write | Hyak job / local | |
 
 ### Set up once
 
@@ -82,6 +83,7 @@ bash code/06-collect-metrics.sh        # then commit and push docs/ and output/
 sbatch code/08-sample-qc.sh            # after all libraries are extracted
 sbatch code/09-dss.sh                  # after sample QC; three model runs
 sbatch code/09b-dss-permute.sh          # 20 null runs with shuffled group labels
+sbatch code/10-features.sh             # gene and promoter counts; then 09 and 09b with --export=ALL,UNIT=gene (or promoter)
 ```
 
 ### Pilot: one library first

@@ -20,16 +20,27 @@
 # reads at sdY) are columns of data/samples.tsv. If the container lacks DSS
 # it is installed once into lab group storage ($CORE/tools/Rlib).
 #
+# The same runs on genes or promoters instead of windows (after
+# code/10-features.sh); run names get the unit as a prefix, e.g. gene-main:
+#   sbatch --export=ALL,UNIT=gene code/09-dss.sh
+#   sbatch --export=ALL,UNIT=promoter code/09-dss.sh
+#
 # A single custom run:
 #   sbatch --array=1 --export=ALL,RUN=mytest,FORMULA="group + sex_sdY",EXCLUDE=G6_HK3 code/09-dss.sh
 # Results go to gannet under output/dss/<run>/.
 set -uo pipefail
 source code/00-config.sh
 TILE=${TILE:-1000}
-TILES=$QC/sample-qc/tiles-$TILE
+UNIT=${UNIT:-window}
 DSS=$WORK/dss
 mkdir -p "$DSS" "$CORE/tools/Rlib" logs
-[ -f "$QC/sample-qc/sample-qc.done" ] || { echo "run code/08-sample-qc.sh first"; exit 1; }
+if [ "$UNIT" = window ]; then
+  TILES=$QC/sample-qc/tiles-$TILE; FEATURES=""; PREFIX=""
+  [ -f "$QC/sample-qc/sample-qc.done" ] || { echo "run code/08-sample-qc.sh first"; exit 1; }
+else
+  TILES=$WORK/features/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; PREFIX="$UNIT-"
+  [ -f "$WORK/features/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
+fi
 
 if [ -z "${RUN:-}" ]; then
   case "${SLURM_ARRAY_TASK_ID:-1}" in
@@ -39,10 +50,11 @@ if [ -z "${RUN:-}" ]; then
     *) echo "no run defined for task ${SLURM_ARRAY_TASK_ID}"; exit 1 ;;
   esac
 fi
+RUN=$PREFIX$RUN
 [ -f "$DSS/$RUN/done" ] && { echo "$RUN already done"; exit 0; }
 
 run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="${FORMULA:-group + qc_cluster + sex_sdY}" EXCLUDE="${EXCLUDE:-}" \
-  MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" \
+  MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" \
   Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
 touch "$DSS/$RUN/done"
 to_gannet "dss/$RUN/*.tsv" "dss/$RUN/*.tsv.gz" "dss/$RUN/*.pdf" \

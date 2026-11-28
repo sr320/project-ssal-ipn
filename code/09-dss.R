@@ -15,6 +15,10 @@
 #   PERMUTE    seed for a null run: group labels are shuffled among libraries that
 #              share the same covariate values (default 0 = real labels)
 #   SUMMARY_ONLY  1 = write only summary.tsv (used for permutations)
+#   FEATURES   feature table from code/10-features.sh. When set, the loci are
+#              genes or promoters instead of windows: tiles_dir then holds
+#              per-library counts keyed by feature index, results carry the
+#              feature annotation, and no regions are merged.
 #
 # Writes to out_dir/run_name:
 #   <contrast>.windows.tsv.gz   every tested window: group means, difference, stat, p, FDR
@@ -37,6 +41,8 @@ fdr_cut <- as.numeric(Sys.getenv("FDR", "0.05"))
 min_diff <- as.numeric(Sys.getenv("MIN_DIFF", "10"))
 permute <- as.integer(Sys.getenv("PERMUTE", "0"))
 summary_only <- Sys.getenv("SUMMARY_ONLY", "0") == "1"
+features_file <- Sys.getenv("FEATURES", "")
+feat <- if (nzchar(features_file)) read.delim(features_file, quote = "", stringsAsFactors = FALSE) else NULL
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 lib <- Sys.getenv("R_LIBS_USER")
@@ -87,7 +93,7 @@ read_tiles <- function(s) {
 }
 tl <- lapply(libs, read_tiles); names(tl) <- libs
 keys <- Reduce(intersect, lapply(tl, `[[`, "key"))
-message(length(keys), " windows with >= ", min_reads, " reads and >= ", min_cpgs, " CpGs in all ", length(libs), " libraries")
+message(length(keys), if (is.null(feat)) " windows" else " features", " with >= ", min_reads, " reads and >= ", min_cpgs, " CpGs in all ", length(libs), " libraries")
 if (length(keys) < 100) stop("too few windows pass the filter")
 ref <- tl[[1]][match(keys, tl[[1]]$key), c("chr", "start")]
 o <- order(ref$chr, ref$start); keys <- keys[o]; ref <- ref[o, ]
@@ -130,7 +136,8 @@ merge_regions <- function(d) {           # adjacent significant windows, same di
 summ <- list(); plots <- list()
 one <- function(name, res, a = NULL, b = NULL) {
   i <- match(paste(res$chr, res$pos), paste(ref$chr, ref$start + 1))
-  out <- data.frame(chr = res$chr, start = res$pos - 1, end = res$pos - 1 + tile_bp)
+  out <- if (is.null(feat)) data.frame(chr = res$chr, start = res$pos - 1, end = res$pos - 1 + tile_bp) else
+    feat[match(res$pos - 1, feat$index), c("feature_id", "chr", "start", "end", "strand", "biotype", "description")]
   if (!is.null(a)) {
     out[[paste0("meth_", a)]] <- round(gm[i, a], 2); out[[paste0("meth_", b)]] <- round(gm[i, b], 2)
     out$diff <- round(gm[i, b] - gm[i, a], 2)
@@ -147,7 +154,7 @@ one <- function(name, res, a = NULL, b = NULL) {
     gz <- gzfile(file.path(out_dir, paste0(name, ".windows.tsv.gz")), "w")
     write.table(out, gz, sep = "\t", quote = FALSE, row.names = FALSE); close(gz)
     write.table(sig[order(sig$fdr), ], file.path(out_dir, paste0(name, ".sig.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
-    write.table(merge_regions(sig), file.path(out_dir, paste0(name, ".regions.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+    if (is.null(feat)) write.table(merge_regions(sig), file.path(out_dir, paste0(name, ".regions.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
     }
     row$sig_higher <- sum(sig$diff > 0); row$sig_lower <- sum(sig$diff < 0)
     row$sig_large <- sum(abs(sig$diff) >= min_diff)

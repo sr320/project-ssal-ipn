@@ -16,6 +16,8 @@
 #
 # Defaults match the reference run without the outlier library:
 #   ~ group + qc_cluster + sex_sdY, without G1_HK5
+# On genes or promoters (after code/10-features.sh):
+#   sbatch --export=ALL,UNIT=gene code/09b-dss-permute.sh
 # Other settings:
 #   sbatch --export=ALL,EXCLUDE=,FORMULA=group,SET=group-only code/09b-dss-permute.sh
 # Each task rebuilds dss/perm-<SET>/permutations.tsv from the finished
@@ -23,9 +25,15 @@
 set -uo pipefail
 source code/00-config.sh
 TILE=${TILE:-1000}
-TILES=$QC/sample-qc/tiles-$TILE
+UNIT=${UNIT:-window}
 DSS=$WORK/dss
 SET=${SET:-no-G1_HK5}
+if [ "$UNIT" = window ]; then
+  TILES=$QC/sample-qc/tiles-$TILE; FEATURES=""
+else
+  TILES=$WORK/features/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; SET=$UNIT-$SET
+  [ -f "$WORK/features/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
+fi
 FORMULA=${FORMULA-group + qc_cluster + sex_sdY}
 EXCLUDE=${EXCLUDE-G1_HK5}
 n=${SLURM_ARRAY_TASK_ID:-1}
@@ -34,7 +42,7 @@ mkdir -p "$DSS/perm-$SET" logs
 
 if [ ! -f "$DSS/$RUN/done" ]; then
   run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="$FORMULA" EXCLUDE="$EXCLUDE" PERMUTE="$n" SUMMARY_ONLY=1 \
-    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" \
+    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" \
     Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
   touch "$DSS/$RUN/done"
 fi
