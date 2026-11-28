@@ -6,7 +6,10 @@
 # Each window (summed methylated and total reads per library, from
 # code/08-sample-qc.sh) is one locus. Windows, not single CpGs, because the
 # libraries have about 2x per CpG. Settings come from the environment:
-#   FORMULA    right-hand side of the model  (default "group + qc_cluster + sex_sdY")
+#   FORMULA    right-hand side of the model  (default "group + qc_cluster + sex_sdY").
+#              Add global_meth (each library's overall CpG methylation, from
+#              code/11-global-methylation.sh) to test for differences beyond a
+#              genome-wide shift.
 #   EXCLUDE    comma-separated libraries to leave out (default none)
 #   MIN_READS  reads required in every library (default 10)
 #   MIN_CPGS   covered CpGs required in every library (default 3)
@@ -68,7 +71,11 @@ ss <- ss[!ss$sample %in% exclude, ]
 libs <- ss$sample
 vars <- all.vars(as.formula(paste("~", rhs)))
 miss <- setdiff(vars, names(ss)); if (length(miss)) stop("not in sample sheet: ", paste(miss, collapse = ", "))
-design <- as.data.frame(lapply(ss[vars], factor)); rownames(design) <- libs
+# Numeric sample-sheet columns named in NUMERIC (default global_meth) stay
+# numeric and are centred; everything else is a factor.
+numeric_vars <- intersect(strsplit(Sys.getenv("NUMERIC", "global_meth"), ",")[[1]], vars)
+design <- as.data.frame(lapply(vars, function(v) if (v %in% numeric_vars) ss[[v]] - mean(ss[[v]]) else factor(ss[[v]])))
+names(design) <- vars; rownames(design) <- libs
 if (!"group" %in% vars) stop("the model must contain 'group'")
 groups <- levels(design$group)
 kept_labels <- NA
@@ -76,7 +83,7 @@ if (permute > 0) {
   # Shuffle group labels within strata of the other model terms, so the
   # covariates keep their real values and their balance across groups.
   set.seed(permute)
-  others <- setdiff(vars, "group")
+  others <- setdiff(vars, c("group", numeric_vars))   # strata from factor covariates only
   strata <- if (length(others)) interaction(design[others], drop = TRUE) else factor(rep(1, nrow(design)))
   real <- design$group
   for (s in levels(strata)) { i <- which(strata == s); if (length(i) > 1) design$group[i] <- real[i][sample(length(i))] }
@@ -85,7 +92,7 @@ if (permute > 0) {
               sep = "\t", quote = FALSE, row.names = FALSE)
   message("permutation ", permute, ": ", kept_labels, " of ", length(libs), " libraries keep their real label")
 }
-print(table(design))
+print(table(design[setdiff(vars, numeric_vars)]))
 
 # ---- windows ---------------------------------------------------------------
 read_tiles <- function(s) {
