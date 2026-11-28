@@ -1,0 +1,167 @@
+#!/usr/bin/env Rscript
+# Differential methylation between treatment groups on fixed windows, with
+# DSS's multi-factor beta-binomial model. Called by code/09-dss.sh:
+#   Rscript code/09-dss.R samples.tsv tiles_dir out_dir tile_bp run_name
+#
+# Each window (summed methylated and total reads per library, from
+# code/08-sample-qc.sh) is one locus. Windows, not single CpGs, because the
+# libraries have about 2x per CpG. Settings come from the environment:
+#   FORMULA    right-hand side of the model  (default "group + qc_cluster + sex_sdY")
+#   EXCLUDE    comma-separated libraries to leave out (default none)
+#   MIN_READS  reads required in every library (default 10)
+#   MIN_CPGS   covered CpGs required in every library (default 3)
+#   FDR        significance threshold (default 0.05)
+#   MIN_DIFF   methylation difference, in points, for the "large" count (default 10)
+#
+# Writes to out_dir/run_name:
+#   <contrast>.windows.tsv.gz   every tested window: group means, difference, stat, p, FDR
+#   <contrast>.sig.tsv          windows with FDR below the threshold
+#   <contrast>.regions.tsv      adjacent significant windows of one direction, merged
+#   summary.tsv                 counts per contrast and per covariate
+#   run.pdf                     p-value histograms and volcano plots
+# The DSS statistic has no effect size, so the difference reported is that of
+# pooled group methylation (sum of methylated reads / sum of reads).
+
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 5) stop("usage: 09-dss.R samples.tsv tiles_dir out_dir tile_bp run_name")
+samples_file <- args[1]; tiles_dir <- args[2]; tile_bp <- as.integer(args[4])
+run <- args[5]; out_dir <- file.path(args[3], run)
+rhs <- Sys.getenv("FORMULA", "group + qc_cluster + sex_sdY")
+exclude <- strsplit(Sys.getenv("EXCLUDE", ""), ",")[[1]]
+min_reads <- as.integer(Sys.getenv("MIN_READS", "10"))
+min_cpgs <- as.integer(Sys.getenv("MIN_CPGS", "3"))
+fdr_cut <- as.numeric(Sys.getenv("FDR", "0.05"))
+min_diff <- as.numeric(Sys.getenv("MIN_DIFF", "10"))
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+
+lib <- Sys.getenv("R_LIBS_USER")
+if (nzchar(lib)) { dir.create(lib, showWarnings = FALSE, recursive = TRUE); .libPaths(c(lib, .libPaths())) }
+if (!requireNamespace("DSS", quietly = TRUE)) {
+  message("DSS not found; installing into ", .libPaths()[1])
+  if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager", lib = .libPaths()[1], repos = "https://cloud.r-project.org")
+  BiocManager::install("DSS", lib = .libPaths()[1], update = FALSE, ask = FALSE)
+}
+suppressPackageStartupMessages(library(DSS))
+message("DSS ", packageVersion("DSS"), "; run '", run, "'; model ~ ", rhs,
+        if (length(exclude)) paste0("; without ", paste(exclude, collapse = ", ")) else "")
+
+# ---- samples and design -----------------------------------------------------
+ss <- read.delim(samples_file, stringsAsFactors = FALSE)
+ss <- ss[!ss$sample %in% exclude, ]
+libs <- ss$sample
+vars <- all.vars(as.formula(paste("~", rhs)))
+miss <- setdiff(vars, names(ss)); if (length(miss)) stop("not in sample sheet: ", paste(miss, collapse = ", "))
+design <- as.data.frame(lapply(ss[vars], factor)); rownames(design) <- libs
+if (!"group" %in% vars) stop("the model must contain 'group'")
+groups <- levels(design$group)
+print(table(design))
+
+# ---- windows ---------------------------------------------------------------
+read_tiles <- function(s) {
+  d <- read.delim(gzfile(file.path(tiles_dir, paste0(s, ".tsv.gz"))), header = FALSE,
+                  col.names = c("chr", "start", "meth", "total", "cpgs"),
+                  colClasses = c("character", "numeric", "numeric", "numeric", "numeric"))
+  d <- d[d$total >= min_reads & d$cpgs >= min_cpgs, ]
+  d$key <- paste(d$chr, format(d$start, scientific = FALSE, trim = TRUE), sep = ":")
+  d
+}
+tl <- lapply(libs, read_tiles); names(tl) <- libs
+keys <- Reduce(intersect, lapply(tl, `[[`, "key"))
+message(length(keys), " windows with >= ", min_reads, " reads and >= ", min_cpgs, " CpGs in all ", length(libs), " libraries")
+if (length(keys) < 100) stop("too few windows pass the filter")
+ref <- tl[[1]][match(keys, tl[[1]]$key), c("chr", "start")]
+o <- order(ref$chr, ref$start); keys <- keys[o]; ref <- ref[o, ]
+X <- sapply(libs, function(s) tl[[s]]$meth[match(keys, tl[[s]]$key)])
+N <- sapply(libs, function(s) tl[[s]]$total[match(keys, tl[[s]]$key)])
+rm(tl); invisible(gc())
+
+bs <- makeBSseqData(lapply(libs, function(s) data.frame(chr = ref$chr, pos = ref$start + 1, N = N[, s], X = X[, s])), libs)
+
+# pooled methylation per group, in percent
+gm <- sapply(groups, function(g) 100 * rowSums(X[, design$group == g, drop = FALSE]) / rowSums(N[, design$group == g, drop = FALSE]))
+
+# ---- fit and test -----------------------------------------------------------
+form <- as.formula(paste("~", rhs))
+fit <- DMLfit.multiFactor(bs, design = design, formula = form)
+cn <- colnames(fit$X); message("coefficients: ", paste(cn, collapse = ", "))
+
+test_coef <- function(coef) DMLtest.multiFactor(fit, coef = coef)
+test_pair <- function(a, b) {            # b minus a, both non-reference levels
+  ca <- paste0("group", a); cb <- paste0("group", b)
+  if ("Contrast" %in% names(formals(DMLtest.multiFactor))) {
+    L <- matrix(0, length(cn), 1); L[cn == cb] <- 1; L[cn == ca] <- -1
+    DMLtest.multiFactor(fit, Contrast = L)
+  } else {                               # older DSS: refit with a as reference
+    d2 <- design; d2$group <- relevel(d2$group, a)
+    DMLtest.multiFactor(DMLfit.multiFactor(bs, design = d2, formula = form), coef = cb)
+  }
+}
+
+merge_regions <- function(d) {           # adjacent significant windows, same direction
+  if (!nrow(d)) return(data.frame())
+  d <- d[order(d$chr, d$start), ]; dir <- sign(d$diff)
+  new <- c(TRUE, d$chr[-1] != d$chr[-nrow(d)] | d$start[-1] != d$end[-nrow(d)] | dir[-1] != dir[-nrow(d)])
+  id <- cumsum(new)
+  data.frame(chr = d$chr[new], start = tapply(d$start, id, min), end = tapply(d$end, id, max),
+             windows = as.vector(table(id)), mean_diff = round(tapply(d$diff, id, mean), 2),
+             min_fdr = signif(tapply(d$fdr, id, min), 3), row.names = NULL)
+}
+
+summ <- list(); plots <- list()
+one <- function(name, res, a = NULL, b = NULL) {
+  i <- match(paste(res$chr, res$pos), paste(ref$chr, ref$start + 1))
+  out <- data.frame(chr = res$chr, start = res$pos - 1, end = res$pos - 1 + tile_bp)
+  if (!is.null(a)) {
+    out[[paste0("meth_", a)]] <- round(gm[i, a], 2); out[[paste0("meth_", b)]] <- round(gm[i, b], 2)
+    out$diff <- round(gm[i, b] - gm[i, a], 2)
+  }
+  out$stat <- signif(res$stat, 4); out$pval <- signif(res$pvals, 4); out$fdr <- signif(res$fdrs, 4)
+  out <- out[!is.na(out$pval), ]
+  sig <- out[out$fdr < fdr_cut, ]
+  p <- out$pval
+  row <- data.frame(run = run, test = name, windows_tested = nrow(out), fdr_sig = nrow(sig),
+                    p_below_0.001 = sum(p < 0.001), expected_p_below_0.001 = round(nrow(out) * 0.001),
+                    lambda = round(median(qchisq(p, 1, lower.tail = FALSE)) / qchisq(0.5, 1), 3))
+  if (!is.null(a)) {
+    gz <- gzfile(file.path(out_dir, paste0(name, ".windows.tsv.gz")), "w")
+    write.table(out, gz, sep = "\t", quote = FALSE, row.names = FALSE); close(gz)
+    write.table(sig[order(sig$fdr), ], file.path(out_dir, paste0(name, ".sig.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+    write.table(merge_regions(sig), file.path(out_dir, paste0(name, ".regions.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+    row$sig_higher <- sum(sig$diff > 0); row$sig_lower <- sum(sig$diff < 0)
+    row$sig_large <- sum(abs(sig$diff) >= min_diff)
+    row$median_abs_diff_sig <- if (nrow(sig)) round(median(abs(sig$diff)), 2) else NA
+    plots[[name]] <<- out[, c("diff", "pval", "fdr")]
+  } else {
+    row$sig_higher <- NA; row$sig_lower <- NA; row$sig_large <- NA; row$median_abs_diff_sig <- NA
+    plots[[name]] <<- out[, c("pval", "fdr")]
+  }
+  summ[[name]] <<- row
+  message(name, ": ", nrow(sig), " of ", nrow(out), " windows at FDR < ", fdr_cut)
+}
+
+refg <- groups[1]
+for (g in groups[-1]) one(paste0(g, "_vs_", refg), test_coef(paste0("group", g)), refg, g)
+if (length(groups) > 2) for (i in 2:(length(groups) - 1)) for (j in (i + 1):length(groups))
+  one(paste0(groups[j], "_vs_", groups[i]), test_pair(groups[i], groups[j]), groups[i], groups[j])
+for (k in cn[!grepl("^group|Intercept", cn)]) one(paste0("covariate_", k), test_coef(k))   # how much the covariates matter
+
+summ <- do.call(rbind, summ)
+write.table(summ, file.path(out_dir, "summary.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+pdf(file.path(out_dir, "run.pdf"), width = 9, height = 4.5)
+for (nm in names(plots)) {
+  d <- plots[[nm]]; par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
+  hist(d$pval, breaks = 50, col = "grey70", border = "white", main = paste(nm, "p-values"), xlab = "p")
+  if (!is.null(d$diff)) {
+    k <- if (nrow(d) > 2e5) sample(nrow(d), 2e5) else seq_len(nrow(d)); k <- union(k, which(d$fdr < fdr_cut))
+    plot(d$diff[k], -log10(d$pval[k]), pch = 16, cex = 0.3, col = ifelse(d$fdr[k] < fdr_cut, "#b84a4a", "#00000030"),
+         xlab = "Difference in pooled methylation (points)", ylab = "-log10 p",
+         main = paste0(sum(d$fdr < fdr_cut), " windows at FDR < ", fdr_cut))
+  } else {
+    e <- -log10(ppoints(nrow(d))); k <- unique(round(exp(seq(0, log(nrow(d)), length.out = 5000))))
+    plot(e[k], -log10(sort(d$pval))[k], pch = 16, cex = 0.4, xlab = "Expected -log10 p", ylab = "Observed -log10 p", main = "QQ"); abline(0, 1, lty = 3)
+  }
+}
+invisible(dev.off())
+cat("\n"); print(summ, row.names = FALSE)

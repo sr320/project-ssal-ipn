@@ -1,19 +1,19 @@
-sample	group	condition	replicate	tissue	fw_ipnv_day1	sw_ipnv_54dpi	sampled	fish_id	sex_sdY	sdY_reads
-G1_HK1	G1	CTRL	1	head_kidney	no	no	68dpi_SW	TODO	F	0
-G1_HK2	G1	CTRL	2	head_kidney	no	no	68dpi_SW	TODO	M	38
-G1_HK3	G1	CTRL	3	head_kidney	no	no	68dpi_SW	TODO	M	96
-G1_HK4	G1	CTRL	4	head_kidney	no	no	68dpi_SW	TODO	M	73
-G1_HK5	G1	CTRL	5	head_kidney	no	no	68dpi_SW	TODO	F	0
-G1_HK6	G1	CTRL	6	head_kidney	no	no	68dpi_SW	TODO	F	0
-G2_HK1	G2	SW-I	1	head_kidney	no	yes	68dpi_SW	TODO	F	0
-G2_HK2	G2	SW-I	2	head_kidney	no	yes	68dpi_SW	TODO	F	0
-G2_HK3	G2	SW-I	3	head_kidney	no	yes	68dpi_SW	TODO	F	0
-G2_HK4	G2	SW-I	4	head_kidney	no	yes	68dpi_SW	TODO	F	0
-G2_HK5	G2	SW-I	5	head_kidney	no	yes	68dpi_SW	TODO	F	0
-G2_HK6	G2	SW-I	6	head_kidney	no	yes	68dpi_SW	TODO	M	107
-G6_HK1	G6	FW+SW-I	1	head_kidney	yes	yes	68dpi_SW	TODO	F	0
-G6_HK2	G6	FW+SW-I	2	head_kidney	yes	yes	68dpi_SW	TODO	F	0
-G6_HK3	G6	FW+SW-I	3	head_kidney	yes	yes	68dpi_SW	TODO	F	0
-G6_HK4	G6	FW+SW-I	4	head_kidney	yes	yes	68dpi_SW	TODO	M	117
-G6_HK5	G6	FW+SW-I	5	head_kidney	yes	yes	68dpi_SW	TODO	M	115
-G6_HK6	G6	FW+SW-I	6	head_kidney	yes	yes	68dpi_SW	TODO	F	0
+sample	group	condition	replicate	tissue	fw_ipnv_day1	sw_ipnv_54dpi	sampled	fish_id	sex_sdY	sdY_reads	qc_cluster
+G1_HK1	G1	CTRL	1	head_kidney	no	no	68dpi_SW	TODO	F	0	A
+G1_HK2	G1	CTRL	2	head_kidney	no	no	68dpi_SW	TODO	M	38	A
+G1_HK3	G1	CTRL	3	head_kidney	no	no	68dpi_SW	TODO	M	96	B
+G1_HK4	G1	CTRL	4	head_kidney	no	no	68dpi_SW	TODO	M	73	B
+G1_HK5	G1	CTRL	5	head_kidney	no	no	68dpi_SW	TODO	F	0	A
+G1_HK6	G1	CTRL	6	head_kidney	no	no	68dpi_SW	TODO	F	0	B
+G2_HK1	G2	SW-I	1	head_kidney	no	yes	68dpi_SW	TODO	F	0	B
+G2_HK2	G2	SW-I	2	head_kidney	no	yes	68dpi_SW	TODO	F	0	A
+G2_HK3	G2	SW-I	3	head_kidney	no	yes	68dpi_SW	TODO	F	0	A
+G2_HK4	G2	SW-I	4	head_kidney	no	yes	68dpi_SW	TODO	F	0	A
+G2_HK5	G2	SW-I	5	head_kidney	no	yes	68dpi_SW	TODO	F	0	B
+G2_HK6	G2	SW-I	6	head_kidney	no	yes	68dpi_SW	TODO	M	107	B
+G6_HK1	G6	FW+SW-I	1	head_kidney	yes	yes	68dpi_SW	TODO	F	0	A
+G6_HK2	G6	FW+SW-I	2	head_kidney	yes	yes	68dpi_SW	TODO	F	0	B
+G6_HK3	G6	FW+SW-I	3	head_kidney	yes	yes	68dpi_SW	TODO	F	0	B
+G6_HK4	G6	FW+SW-I	4	head_kidney	yes	yes	68dpi_SW	TODO	M	117	A
+G6_HK5	G6	FW+SW-I	5	head_kidney	yes	yes	68dpi_SW	TODO	M	115	A
+G6_HK6	G6	FW+SW-I	6	head_kidney	yes	yes	68dpi_SW	TODO	F	0	A

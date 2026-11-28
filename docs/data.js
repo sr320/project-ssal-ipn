@@ -2,7 +2,7 @@
    status: done | running | next | planned | blocked
    level:  serious | warning | info | resolved                        */
 const DATA = {
-  updated: "2026-11-28 06:45 PST, sex called from sdY (6 males, 12 females); the two clusters are not sex",
+  updated: "2026-11-28 07:30 PST, sex called from sdY; differential methylation script written, not yet run",
   reports: [
     // Extra links for the Resources list. MultiQC links are added
     // automatically once code/06-collect-metrics.sh has pushed the reports.
@@ -26,8 +26,8 @@ const DATA = {
       detail: "All 18 libraries extracted (2 h 4 min to 2 h 34 min each) and their files moved to gannet. Mean CpG depth 1.7–2.4×; CpGs with five or more reads 9.1–16.8%. <code>05-extract.sh</code> (array of 18, ckpt): per-context calls, genome-wide CpG report and strand-merged CpG coverage per library, with ignore settings chosen from M-bias. The deduplicated BAM and large outputs then move to gannet and are linked in the table below." },
     { title: "Sample-level QC", status: "done", when: "Nov 28",
       detail: "<code>08-sample-qc.sh</code>, 6 minutes on ckpt, on 1 kb windows. 1.34 million windows (53% of those with any reads) have 10 or more reads in every library, and 0.76 million have 20 or more; with reads summed per group, 2.2 million windows have 20 or more in all three groups. Mean pairwise correlation of window methylation is 0.84–0.87. The libraries do not separate by group; see the two findings on the outlier and the two clusters. <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/qc/sample-qc/sample-qc.pdf\">Plots (PDF)</a>, <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/qc/sample-qc/pca.png\">PCA</a>, <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/qc/sample-qc/correlation-heatmap.png\">correlation</a>, <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/qc/sample-qc/sample-summary.tsv\">per-library table</a>, <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/qc/sample-qc/filter-counts.tsv\">filter counts</a>." },
-    { title: "Differential methylation", status: "planned",
-      detail: "DSS with smoothing on Hyak, six libraries per group, from the merged CpG coverage files. Three pairwise contrasts: G2 vs G1 (primary SW infection), G6 vs G1 (reinfection after FW infection) and G6 vs G2 (effect of the earlier FW infection on the response to the same SW challenge)." },
+    { title: "Differential methylation", status: "planned", when: "Script written Nov 28, not yet run",
+      detail: "<code>09-dss.sh</code>: DSS multi-factor model on 1 kb windows with 10 or more reads in every library (1.34 million), with the QC cluster and sex as covariates. Windows and not single CpGs because of the 2× depth; the multi-factor model is used so covariates can be included, which rules out DSS smoothing. Three runs: the main model, the same without <code>G1_HK5</code>, and group only. Each writes all tested windows, those at FDR below 0.05, merged adjacent windows, and a check of the p-value distribution. Three pairwise contrasts: G2 vs G1 (primary SW infection), G6 vs G1 (reinfection after FW infection) and G6 vs G2 (effect of the earlier FW infection on the response to the same SW challenge)." },
     { title: "Annotation and interpretation", status: "planned",
       detail: "Place DMLs and DMRs relative to genes, promoters and repeats in the Ssal_v3.1 annotation; functional enrichment; focus on antiviral and immune genes." }
   ],

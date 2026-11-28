@@ -52,7 +52,7 @@ Gannet holds the data; Hyak (klone) only computes.
 | 6 | Numbers and links for the dashboard | `code/06-collect-metrics.sh` | klone login node | |
 | 7 | Catch-up push of anything jobs could not send | `code/07-archive-to-gannet.sh` | klone login node | |
 | 8 | Sample QC on 1 kb windows: coverage filters, correlation, clustering, PCA, per-chromosome methylation | `code/08-sample-qc.sh` (calls `08-sample-qc.R`) | ckpt job | `output/qc/sample-qc/` |
-| 9 | Differential methylation (DSS): G2 vs G1, G6 vs G1, G6 vs G2 | to write | Hyak job (R) | |
+| 9 | Differential methylation on 1 kb windows (DSS multi-factor): G2 vs G1, G6 vs G1, G6 vs G2, with QC cluster and sex as covariates; repeated without `G1_HK5` and with group only | `code/09-dss.sh` (calls `09-dss.R`) | ckpt array (3 runs) | `output/dss/<run>/` |
 | 10 | Annotation and enrichment | to write | Hyak job / local | |
 
 ### Set up once
@@ -80,6 +80,7 @@ sbatch code/05-extract.sh              # ignores 3 bp of R1 and 9 bp of R2 (from
 bash code/07-archive-to-gannet.sh      # only if jobs could not push
 bash code/06-collect-metrics.sh        # then commit and push docs/ and output/
 sbatch code/08-sample-qc.sh            # after all libraries are extracted
+sbatch code/09-dss.sh                  # after sample QC; three model runs
 ```
 
 ### Pilot: one library first

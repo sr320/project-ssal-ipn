@@ -1,0 +1,49 @@
+#!/bin/bash
+#SBATCH --job-name=09-dss
+#SBATCH --account=srlab
+#SBATCH --partition=ckpt-all
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=64G
+#SBATCH --time=4:00:00
+#SBATCH --array=1-3
+#SBATCH --output=logs/%x_%A_%a.out
+# Differential methylation between groups (G2 vs G1, G6 vs G1, G6 vs G2) on
+# the 1 kb windows made by code/08-sample-qc.sh, with DSS's multi-factor
+# model (code/09-dss.R). Three runs, one array task each:
+#
+#   1  main          ~ group + qc_cluster + sex_sdY, all 18 libraries
+#   2  no-G1_HK5     same model without the outlier library G1_HK5
+#   3  group-only    ~ group, all 18 libraries (what the covariates change)
+#
+# qc_cluster (the two-cluster split found in sample QC) and sex_sdY (from
+# reads at sdY) are columns of data/samples.tsv. If the container lacks DSS
+# it is installed once into lab group storage ($CORE/tools/Rlib).
+#
+# A single custom run:
+#   sbatch --array=1 --export=ALL,RUN=mytest,FORMULA="group + sex_sdY",EXCLUDE=G6_HK3 code/09-dss.sh
+# Results go to gannet under output/dss/<run>/.
+set -uo pipefail
+source code/00-config.sh
+TILE=${TILE:-1000}
+TILES=$QC/sample-qc/tiles-$TILE
+DSS=$WORK/dss
+mkdir -p "$DSS" "$CORE/tools/Rlib" logs
+[ -f "$QC/sample-qc/sample-qc.done" ] || { echo "run code/08-sample-qc.sh first"; exit 1; }
+
+if [ -z "${RUN:-}" ]; then
+  case "${SLURM_ARRAY_TASK_ID:-1}" in
+    1) RUN=main;       FORMULA="group + qc_cluster + sex_sdY"; EXCLUDE="" ;;
+    2) RUN=no-G1_HK5;  FORMULA="group + qc_cluster + sex_sdY"; EXCLUDE="G1_HK5" ;;
+    3) RUN=group-only; FORMULA="group";                        EXCLUDE="" ;;
+    *) echo "no run defined for task ${SLURM_ARRAY_TASK_ID}"; exit 1 ;;
+  esac
+fi
+[ -f "$DSS/$RUN/done" ] && { echo "$RUN already done"; exit 0; }
+
+run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="${FORMULA:-group + qc_cluster + sex_sdY}" EXCLUDE="${EXCLUDE:-}" \
+  MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" \
+  Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
+touch "$DSS/$RUN/done"
+to_gannet "dss/$RUN/*.tsv" "dss/$RUN/*.tsv.gz" "dss/$RUN/*.pdf" \
+  || echo "push to gannet failed; results stay in $DSS/$RUN"
