@@ -1,0 +1,336 @@
+feature_id	category	chr	biotype	description
+LOC100316613	interferon	NC_059442.1	protein_coding	interferon promoter stimulating protein 1
+ptk2ba	interferon_signalling	NC_059442.1	protein_coding	protein tyrosine kinase 2 beta, a
+LOC106566099	isg	NC_059442.1	protein_coding	radical S-adenosyl methionine domain-containing protein 2
+LOC106580379	interferon	NC_059442.1	protein_coding	interferon alpha-inducible protein 27-like protein 2A
+irf2bpl	interferon	NC_059442.1	protein_coding	interferon regulatory factor 2 binding protein-like
+ifit8	interferon	NC_059442.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 8
+LOC106612476	interferon	NC_059442.1	protein_coding	interferon regulatory factor 2
+LOC106569852	isg	NC_059442.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106568387	rna_sensing	NC_059442.1	protein_coding	toll-like receptor 8
+LOC106568588	isg	NC_059442.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106574190	antigen_presentation	NC_059443.1	pseudogene	tapasin-related protein-like
+LOC106577349	interferon	NC_059443.1	pseudogene	interferon-inducible GTPase 5-like
+isg20l2	interferon	NC_059443.1	protein_coding	interferon stimulated exonuclease gene 20-like 2
+LOC106582554	interferon	NC_059443.1	protein_coding	interferon-inducible GTPase 5
+LOC106588405	isg	NC_059443.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+ifngr1a	interferon	NC_059443.1	protein_coding	interferon gamma receptor 1a
+LOC106598436	interferon_signalling	NC_059444.1	protein_coding	tyrosine-protein kinase JAK1
+LOC106599011	interferon	NC_059444.1	protein_coding	gamma-interferon-inducible lysosomal thiol reductase-like
+LOC106599909	interferon	NC_059444.1	protein_coding	interferon regulatory factor 4
+LOC106600323	isg	NC_059444.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106600970	interferon	NC_059444.1	protein_coding	interferon beta-like
+LOC106600967	interferon	NC_059444.1	protein_coding	interferon a3
+LOC106600969	interferon	NC_059444.1	protein_coding	interferon a3
+LOC123723647	interferon	NC_059444.1	protein_coding	interferon alpha-1-like
+LOC123741676	interferon	NC_059444.1	pseudogene	interferon a3-like
+LOC106600866	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC123741677	interferon	NC_059444.1	protein_coding	interferon beta
+LOC106600966	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC123741673	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106600965	interferon	NC_059444.1	protein_coding	interferon alpha-1
+LOC106600964	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC123741674	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106593231	interferon	NC_059444.1	pseudogene	interferon a3-like
+LOC106592586	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106589965	interferon	NC_059444.1	protein_coding	interferon a3-like
+ifna1	interferon	NC_059444.1	protein_coding	interferon alpha 1
+LOC106593342	interferon	NC_059444.1	protein_coding	interferon alpha-3-like
+LOC123741675	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106600963	interferon	NC_059444.1	protein_coding	interferon a3
+LOC123741678	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC123741679	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106596190	interferon	NC_059444.1	protein_coding	interferon alpha-3-like
+ifna2	interferon	NC_059444.1	protein_coding	interferon alpha 2
+LOC106598185	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106593349	interferon	NC_059444.1	protein_coding	interferon alpha-3-like
+LOC106590949	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC106593350	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC123741840	interferon	NC_059444.1	protein_coding	interferon alpha-3-like
+LOC106600865	interferon	NC_059444.1	protein_coding	interferon a3
+LOC106600962	interferon	NC_059444.1	protein_coding	interferon a3-like
+LOC123741841	interferon	NC_059444.1	protein_coding	interferon alpha-3-like
+LOC106600961	interferon	NC_059444.1	protein_coding	interferon epsilon
+LOC106600806	isg	NC_059444.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106601287	interferon_signalling	NC_059444.1	protein_coding	non-receptor tyrosine-protein kinase TYK2
+LOC106601736	interferon	NC_059444.1	protein_coding	interferon-induced protein 44
+LOC123741779	isg	NC_059444.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106597144	interferon	NC_059445.1	protein_coding	interferon-induced very large GTPase 1
+LOC106610529	interferon	NC_059445.1	protein_coding	interferon-induced very large GTPase 1
+LOC106610514	interferon	NC_059445.1	protein_coding	interferon-induced very large GTPase 1
+LOC106593843	isg	NC_059445.1	protein_coding	E3 ISG15--protein ligase HERC5
+tlr3	rna_sensing	NC_059445.1	protein_coding	toll-like receptor 3
+LOC106598458	isg	NC_059445.1	protein_coding	E3 ISG15--protein ligase HERC5-like
+irf1b	interferon	NC_059445.1	protein_coding	interferon regulatory factor 1b
+LOC123743239	interferon	NC_059446.1	pseudogene	stimulator of interferon genes protein-like
+LOC106605189	interferon	NC_059446.1	protein_coding	interferon-inducible GTPase 5
+LOC123743123	interferon	NC_059446.1	pseudogene	interferon-inducible GTPase 5-like
+LOC106605250	antigen_presentation	NC_059446.1	protein_coding	beta-2-microglobulin-like
+LOC123743127	antigen_presentation	NC_059446.1	protein_coding	beta-2-microglobulin-like
+LOC106605323	interferon	NC_059446.1	protein_coding	interferon-stimulated 20 kDa exonuclease-like 2
+LOC123743046	interferon	NC_059446.1	pseudogene	interferon-inducible GTPase 5-like
+ifi44b	interferon	NC_059447.1	protein_coding	interferon induced protein 44b
+LOC106606925	interferon	NC_059447.1	protein_coding	interferon-induced 35 kDa protein homolog
+LOC106607151	interferon	NC_059447.1	protein_coding	interferon-induced very large GTPase 1
+LOC106607153	interferon	NC_059447.1	protein_coding	interferon-induced very large GTPase 1
+LOC106607218	interferon_signalling	NC_059447.1	protein_coding	non-receptor tyrosine-protein kinase TYK2
+LOC106607291	rna_sensing	NC_059447.1	protein_coding	probable ATP-dependent RNA helicase DHX58
+LOC106607417	isg	NC_059447.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106607408	interferon	NC_059447.1	protein_coding	interferon tau-1
+LOC106607463	interferon	NC_059447.1	protein_coding	interferon a3
+LOC106607407	interferon	NC_059447.1	pseudogene	interferon a3-like
+LOC123743453	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC123743551	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC123743454	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC106594533	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC123743553	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC123743554	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC106597870	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC123743327	interferon	NC_059447.1	pseudogene	interferon alpha-9-like
+LOC123743555	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC123743328	interferon	NC_059447.1	pseudogene	interferon alpha-9-like
+LOC106607529	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC106594534	interferon	NC_059447.1	protein_coding	interferon alpha-2-like
+LOC106607528	interferon	NC_059447.1	protein_coding	interferon alpha-6-like
+LOC106607525	interferon	NC_059447.1	protein_coding	interferon alpha-3-like
+LOC106607932	interferon	NC_059447.1	protein_coding	interferon-induced protein 44
+LOC106607951	interferon	NC_059447.1	protein_coding	interferon-induced protein 44-like
+LOC106608317	interferon_signalling	NC_059447.1	protein_coding	protein-tyrosine kinase 2-beta
+LOC106608637	antigen_presentation	NC_059448.1	protein_coding	tapasin-related protein
+LOC106608810	interferon	NC_059448.1	protein_coding	interferon-induced very large GTPase 1
+LOC106608974	isg	NC_059448.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106609132	interferon	NC_059448.1	protein_coding	interferon regulatory factor 5-like
+LOC106609250	interferon	NC_059448.1	protein_coding	interferon-related developmental regulator 1
+LOC106609525	isg	NC_059448.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC100329178	interferon	NC_059448.1	protein_coding	interferon gamma
+LOC106609926	rna_sensing	NC_059449.1	pseudogene	toll-like receptor 3
+LOC106598885	interferon	NC_059449.1	protein_coding	interferon-induced very large GTPase 1
+LOC106610494	interferon	NC_059449.1	protein_coding	interferon-induced very large GTPase 1
+LOC123744591	isg	NC_059450.1	protein_coding	radical S-adenosyl methionine domain-containing protein 2
+LOC123744592	isg	NC_059450.1	protein_coding	radical S-adenosyl methionine domain-containing protein 2
+LOC106611470	rna_sensing	NC_059450.1	protein_coding	mitochondrial antiviral-signaling protein
+irf2b	interferon	NC_059450.1	protein_coding	interferon regulatory factor 2b
+sting1	interferon	NC_059450.1	protein_coding	stimulator of interferon response cGAMP interactor 1
+LOC106612697	interferon	NC_059450.1	protein_coding	interferon regulatory factor 2-binding protein 1
+LOC106612666	antigen_presentation	NC_059450.1	protein_coding	tapasin-related protein
+LOC106612969	interferon	NC_059450.1	protein_coding	interferon-induced GTP-binding protein Mx
+LOC106597015	antigen_presentation	NC_059450.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106597940	antigen_presentation	NC_059450.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106613467	interferon	NC_059451.1	pseudogene	gamma-interferon-inducible lysosomal thiol reductase-like
+LOC106560249	isg	NC_059451.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106560370	interferon	NC_059451.1	protein_coding	interferon regulatory factor 4
+jak1	interferon_signalling	NC_059451.1	protein_coding	Janus kinase 1
+LOC106560512	interferon	NC_059451.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 2
+LOC123724413	interferon	NC_059451.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 3-like
+LOC123724414	interferon	NC_059451.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 3-like
+ifitm5	interferon	NC_059451.1	protein_coding	interferon induced transmembrane protein 5
+isg20	interferon	NC_059451.1	protein_coding	interferon stimulated exonuclease gene
+LOC106561186	isg	NC_059451.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123723698	isg	NC_059451.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106561188	isg	NC_059451.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123724570	isg	NC_059451.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+irf7	interferon	NC_059451.1	protein_coding	interferon regulatory factor 7
+LOC106562284	interferon	NC_059452.1	protein_coding	interferon regulatory factor 8
+LOC106562659	antigen_presentation	NC_059452.1	transcribed_pseudogene	major histocompatibility complex class I-related gene protein-like
+LOC106563113	rna_sensing	NC_059452.1	protein_coding	toll-like receptor 8
+LOC106593677	isg	NC_059453.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123725468	isg	NC_059453.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+ifngr1b	interferon	NC_059453.1	protein_coding	interferon gamma receptor 1b
+LOC106564896	isg	NC_059453.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106564826	interferon	NC_059453.1	protein_coding	interferon regulatory factor 2-binding protein 2-B
+LOC123725515	interferon	NC_059453.1	protein_coding	interferon-induced protein 44-like
+LOC106565178	interferon	NC_059453.1	protein_coding	interferon-induced protein 44
+stat2	interferon_signalling	NC_059453.1	protein_coding	signal transducer and activator of transcription 2
+LOC106565674	interferon	NC_059453.1	protein_coding	interferon regulatory factor 6
+mx	isg	NC_059453.1	protein_coding	Interferon-induced GTP-binding protein Mx
+mx2	isg	NC_059453.1	protein_coding	myxovirus resistance 2
+LOC106566745	interferon	NC_059454.1	protein_coding	interferon regulatory factor 4
+ifrd2	interferon	NC_059454.1	protein_coding	interferon-related developmental regulator 2
+LOC106566893	isg	NC_059454.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106566928	antigen_presentation	NC_059454.1	pseudogene	major histocompatibility complex class I-related gene protein-like
+irf-1	interferon	NC_059454.1	protein_coding	interferon regulatory factor 1
+LOC106567631	interferon	NC_059454.1	protein_coding	interferon regulatory factor 2-binding protein 1
+LOC106568720	interferon_signalling	NC_059455.1	protein_coding	tyrosine-protein kinase JAK1
+LOC106568950	interferon	NC_059455.1	protein_coding	gamma-interferon-inducible lysosomal thiol reductase
+LOC106569154	interferon	NC_059455.1	protein_coding	interferon regulatory factor 4
+LOC106569445	isg	NC_059455.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106569962	antigen_presentation	NC_059455.1	protein_coding	tapasin
+LOC106569843	antigen_presentation	NC_059455.1	protein_coding	H-2 class I histocompatibility antigen, Q9 alpha chain
+LOC106569960	antigen_presentation	NC_059455.1	transcribed_pseudogene	H-2 class I histocompatibility antigen, Q9 alpha chain-like
+LOC106569947	antigen_presentation	NC_059455.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106569936	antigen_presentation	NC_059455.1	protein_coding	H-2 class I histocompatibility antigen, Q10 alpha chain
+LOC106569935	antigen_presentation	NC_059455.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC123723668	interferon	NC_059455.1	protein_coding	interferon-induced protein 44-like
+LOC106570384	antigen_presentation	NC_059455.1	protein_coding	major histocompatibility complex class I-related gene protein-like
+il6	interferon	NC_059455.1	protein_coding	interleukin 6 (interferon, beta 2)
+LOC106570906	interferon	NC_059456.1	protein_coding	interferon-induced GTP-binding protein Mx
+LOC106571025	interferon_signalling	NC_059456.1	protein_coding	protein-tyrosine kinase 2-beta
+LOC106571913	interferon	NC_059456.1	protein_coding	interferon regulatory factor 4
+LOC106572274	interferon	NC_059456.1	protein_coding	interferon-related developmental regulator 2
+LOC106572370	antigen_presentation	NC_059456.1	pseudogene	major histocompatibility complex class I-related gene protein-like
+LOC100192336	interferon	NC_059457.1	protein_coding	interferon regulatory factor 7
+LOC106573470	isg	NC_059457.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106573903	interferon	NC_059457.1	protein_coding	gamma-interferon-inducible lysosomal thiol reductase
+ifi44g	interferon	NC_059457.1	protein_coding	interferon induced protein 44g
+LOC123727707	interferon	NC_059457.1	protein_coding	interferon-induced protein 44-like
+LOC106573918	interferon	NC_059457.1	protein_coding	interferon-induced protein 44-like
+LOC106573920	interferon	NC_059457.1	protein_coding	interferon-induced protein 44-like
+LOC106574284	interferon_signalling	NC_059457.1	pseudogene	signal transducer and activator of transcription 1-like
+LOC106574482	interferon	NC_059457.1	protein_coding	interferon-induced protein 44-like
+LOC123728114	interferon	NC_059458.1	transcribed_pseudogene	interferon regulatory factor 8-like
+LOC106561341	isg	NC_059458.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123723888	interferon_signalling	NC_059458.1	transcribed_pseudogene	signal transducer and activator of transcription 1-alpha/beta-like
+LOC106575214	interferon_signalling	NC_059458.1	protein_coding	signal transducer and activator of transcription 1-alpha/beta-like
+LOC106575329	interferon	NC_059458.1	pseudogene	interferon-induced protein 44-like
+LOC106575246	interferon	NC_059458.1	protein_coding	interferon-induced protein 44-like
+irf5	interferon	NC_059458.1	protein_coding	interferon regulatory factor 5
+ifrd1	interferon	NC_059458.1	protein_coding	interferon-related developmental regulator 1
+LOC106576401	isg	NC_059458.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+ifng	interferon	NC_059458.1	protein_coding	interferon gamma
+LOC123728108	interferon	NC_059458.1	protein_coding	interferon gamma 1
+LOC123728109	interferon	NC_059458.1	protein_coding	interferon gamma 1
+LOC106577090	interferon	NC_059459.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 1
+LOC106577091	interferon	NC_059459.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 1-like
+LOC106577092	interferon	NC_059459.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 1-like
+LOC106563038	isg	NC_059459.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106577767	interferon	NC_059459.1	protein_coding	interferon-induced very large GTPase 1
+LOC106577766	interferon	NC_059459.1	protein_coding	interferon-induced very large GTPase 1
+LOC106577770	interferon	NC_059459.1	protein_coding	interferon-induced very large GTPase 1-like
+LOC106577949	isg	NC_059459.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106578962	interferon	NC_059460.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 5
+LOC106578963	interferon	NC_059460.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 5-like
+LOC106578964	interferon	NC_059460.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 5
+erbb2	interferon_signalling	NC_059460.1	protein_coding	erb-b2 receptor tyrosine kinase 2
+irf3	interferon	NC_059460.1	protein_coding	interferon regulatory factor 3
+irf9	interferon	NC_059460.1	protein_coding	interferon regulatory factor 9
+LOC106579604	isg	NC_059460.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106579608	isg	NC_059460.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106580271	interferon	NC_059461.1	protein_coding	interferon-inducible GTPase 5
+isg15	isg	NC_059461.1	protein_coding	ISG15 ubiquitin like modifier
+LOC106580746	interferon	NC_059461.1	protein_coding	interferon regulatory factor 2-binding protein 1-like
+LOC106580779	antigen_presentation	NC_059461.1	protein_coding	tapasin-related protein
+LOC100196256	interferon_signalling	NC_059462.1	protein_coding	signal transducer and activator of transcription 1-alpha/beta
+LOC106581804	interferon	NC_059462.1	protein_coding	interferon-induced helicase C domain-containing protein 1
+LOC106581895	interferon	NC_059462.1	protein_coding	interferon alpha/beta receptor 1a
+ifngr2a	interferon	NC_059462.1	protein_coding	interferon gamma receptor 2a
+LOC106581875	rna_sensing	NC_059462.1	pseudogene	toll-like receptor 7
+LOC106581917	rna_sensing	NC_059462.1	protein_coding	toll-like receptor 8
+LOC106581890	antigen_presentation	NC_059462.1	protein_coding	major histocompatibility complex class I-related gene protein-like
+LOC106582436	antigen_presentation	NC_059462.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106582437	antigen_presentation	NC_059462.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106582463	interferon	NC_059462.1	protein_coding	interferon-inducible double-stranded RNA-dependent protein kinase activator A homolog
+LOC106583071	interferon	NC_059463.1	protein_coding	interferon regulatory factor 6
+LOC106583229	interferon_signalling	NC_059463.1	protein_coding	signal transducer and activator of transcription 1
+LOC106583431	interferon	NC_059463.1	protein_coding	interferon-induced protein 44
+LOC106583433	interferon	NC_059463.1	protein_coding	interferon-induced protein 44
+LOC106583432	interferon	NC_059463.1	protein_coding	interferon-induced protein 44
+LOC106583430	interferon	NC_059463.1	protein_coding	interferon-induced protein 44-like
+LOC123729685	isg	NC_059463.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106583598	isg	NC_059463.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106584016	interferon	NC_059464.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 2
+LOC100286690	interferon_signalling	NC_059464.1	protein_coding	tyrosine-protein kinase JAK1
+irf4l	interferon	NC_059464.1	protein_coding	interferon regulatory factor 4 like
+LOC106584220	isg	NC_059464.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106584582	isg	NC_059464.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123729830	isg	NC_059464.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106584634	isg	NC_059464.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106584677	isg	NC_059464.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123729858	isg	NC_059464.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123729837	isg	NC_059464.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC100136541	isg	NC_059465.1	protein_coding	ISG15-like protein
+LOC106586054	interferon	NC_059466.1	protein_coding	interferon regulatory factor 2
+LOC106586142	interferon_signalling	NC_059466.1	protein_coding	signal transducer and activator of transcription 1-alpha/beta
+LOC123730555	interferon	NC_059466.1	pseudogene	interferon-induced helicase C domain-containing protein 1-like
+prkra	interferon	NC_059466.1	protein_coding	protein kinase, interferon-inducible double stranded RNA dependent activator
+LOC106586315	interferon	NC_059466.1	protein_coding	interferon-induced 35 kDa protein homolog
+LOC106586536	antigen_presentation	NC_059466.1	pseudogene	class I histocompatibility antigen, F10 alpha chain-like
+LOC106586803	antigen_presentation	NC_059466.1	pseudogene	major histocompatibility complex class I-related gene protein-like
+tlr7	rna_sensing	NC_059466.1	protein_coding	toll-like receptor 7
+ifngr2b	interferon	NC_059466.1	protein_coding	interferon gamma receptor 2b
+LOC106586842	interferon	NC_059466.1	protein_coding	interferon alpha/beta receptor 1a
+LOC106586873	interferon	NC_059466.1	protein_coding	interferon alpha/beta receptor 1a
+LOC106586887	interferon	NC_059466.1	protein_coding	interferon-induced GTP-binding protein Mx-like
+LOC106586889	interferon	NC_059466.1	protein_coding	interferon-induced GTP-binding protein Mx
+LOC106586890	interferon	NC_059466.1	protein_coding	interferon-induced GTP-binding protein Mx-like
+LOC106586888	interferon	NC_059466.1	protein_coding	interferon-induced GTP-binding protein Mx-like
+LOC106586891	interferon	NC_059466.1	protein_coding	interferon-induced GTP-binding protein Mx
+LOC106587287	ipnv_locus	NC_059467.1	protein_coding	cadherin-5
+LOC106587286	ipnv_locus	NC_059467.1	protein_coding	protein BEAN1
+LOC106587285	ipnv_locus	NC_059467.1	protein_coding	uncharacterized LOC106587285
+LOC106587284	ipnv_locus	NC_059467.1	protein_coding	thymidine kinase 2, mitochondrial
+LOC106587283	ipnv_locus	NC_059467.1	protein_coding	chemokine-like factor
+LOC106587282	ipnv_locus	NC_059467.1	protein_coding	CKLF-like MARVEL transmembrane domain-containing protein 3
+LOC106587281	ipnv_locus	NC_059467.1	protein_coding	CKLF-like MARVEL transmembrane domain-containing protein 4
+LOC106587279	ipnv_locus	NC_059467.1	protein_coding	cytoplasmic dynein 1 light intermediate chain 2
+LOC106587278	ipnv_locus	NC_059467.1	protein_coding	skin secretory protein xP2
+ula1	ipnv_locus	NC_059467.1	protein_coding	NEDD8-activating enzyme E1 regulatory subunit
+LOC106587277	ipnv_locus	NC_059467.1	protein_coding	carbonic anhydrase 7
+cdh16	ipnv_locus	NC_059467.1	protein_coding	cadherin 16, KSP-cadherin
+LOC106587275	ipnv_locus	NC_059467.1	protein_coding	GTP-binding protein RAD
+LOC106587274	ipnv_locus	NC_059467.1	lncRNA	uncharacterized LOC106587274
+trnaf-gaa_11	ipnv_locus	NC_059467.1	tRNA	transfer RNA phenylalanine (anticodon GAA)
+LOC106587273	ipnv_locus	NC_059467.1	lncRNA	uncharacterized LOC106587273
+LOC106587272	ipnv_locus	NC_059467.1	transcribed_pseudogene	B-cadherin-like
+LOC106587270	ipnv_locus	NC_059467.1	protein_coding	cytosolic iron-sulfur assembly component 2B
+LOC106587271	ipnv_locus	NC_059467.1	lncRNA	uncharacterized LOC106587271
+LOC106587268	ipnv_locus	NC_059467.1	protein_coding	B-cadherin
+LOC106587174	ipnv_locus	NC_059467.1	protein_coding	zinc finger protein SNAI2
+LOC106587267	ipnv_locus	NC_059467.1	protein_coding	E3 ubiquitin-protein ligase RNF166
+ctu2	ipnv_locus	NC_059467.1	protein_coding	cytosolic thiouridylase subunit 2 homolog (S. pombe)
+LOC106587265	ipnv_locus	NC_059467.1	protein_coding	piezo-type mechanosensitive ion channel component 1
+LOC106587264	ipnv_locus	NC_059467.1	protein_coding	DNA replication factor Cdt1
+LOC106587163	ipnv_locus	NC_059467.1	pseudogene	adenine phosphoribosyltransferase-like
+LOC106587262	ipnv_locus	NC_059467.1	protein_coding	N-acetylgalactosamine-6-sulfatase
+tpc2l	ipnv_locus	NC_059467.1	protein_coding	Trafficking protein particle complex subunit 2-like protein
+pabpn1l	ipnv_locus	NC_059467.1	protein_coding	PABPN1 like, cytoplasmic
+LOC106587162	ipnv_locus	NC_059467.1	protein_coding	protein CBFA2T3-like
+LOC106587371	interferon	NC_059467.1	protein_coding	interferon regulatory factor 8
+LOC106587880	antigen_presentation	NC_059467.1	pseudogene	major histocompatibility complex class I-related gene protein-like
+LOC106594926	antigen_presentation	NC_059467.1	pseudogene	major histocompatibility complex class I-related gene protein-like
+LOC106566091	antigen_presentation	NC_059467.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106587845	antigen_presentation	NC_059467.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106588402	antigen_presentation	NC_059468.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC123730933	antigen_presentation	NC_059468.1	protein_coding	H-2 class I histocompatibility antigen, Q8 alpha chain
+LOC106588401	antigen_presentation	NC_059468.1	protein_coding	BOLA class I histocompatibility antigen, alpha chain BL3-7
+LOC106588381	antigen_presentation	NC_059468.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106588378	antigen_presentation	NC_059468.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106588377	antigen_presentation	NC_059468.1	protein_coding	class I histocompatibility antigen, F10 alpha chain
+LOC106588380	antigen_presentation	NC_059468.1	protein_coding	major histocompatibility complex class I-related gene protein
+LOC106588260	antigen_presentation	NC_059468.1	pseudogene	class I histocompatibility antigen, F10 alpha chain-like
+LOC123730976	rna_sensing	NC_059468.1	pseudogene	toll-like receptor 7
+LOC123731414	interferon	NC_059469.1	pseudogene	interferon-induced protein with tetratricopeptide repeats 1-like
+LOC106589386	interferon	NC_059469.1	protein_coding	interferon-induced protein with tetratricopeptide repeats 5
+ifngr1l1	interferon	NC_059469.1	protein_coding	interferon gamma receptor 1-like 1
+ifngr1l2	interferon	NC_059469.1	protein_coding	interferon gamma receptor 1-like 2
+LOC106589795	interferon	NC_059469.1	protein_coding	interferon regulatory factor 1
+LOC106590005	interferon	NC_059469.1	protein_coding	interferon regulatory factor 2-binding protein 2-A
+LOC106590198	isg	NC_059470.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC106590411	interferon	NC_059470.1	protein_coding	interferon regulatory factor 8
+LOC123731764	antigen_presentation	NW_025547268.1	protein_coding	H-2 class I histocompatibility antigen, Q8 alpha chain
+LOC106594644	isg	NW_025547324.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123731780	isg	NW_025547324.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106597052	isg	NW_025547464.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123732100	isg	NW_025547613.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123732107	isg	NW_025547624.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123732222	isg	NW_025547706.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106597511	interferon	NW_025547902.1	protein_coding	interferon-induced very large GTPase 1
+LOC106561578	isg	NW_025547937.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123732509	isg	NW_025547937.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123732568	isg	NW_025547996.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25
+LOC123732599	isg	NW_025548029.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123732679	isg	NW_025548112.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123732681	isg	NW_025548112.1	pseudogene	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC123732789	antigen_presentation	NW_025548231.1	protein_coding	beta-2-microglobulin
+LOC123732790	antigen_presentation	NW_025548231.1	protein_coding	beta-2-microglobulin-like
+LOC123732793	rna_sensing	NW_025548235.1	protein_coding	serine/threonine-protein kinase TBK1
+LOC106594253	rna_sensing	NW_025548236.1	protein_coding	serine/threonine-protein kinase TBK1
+LOC123723754	interferon	NW_025548372.1	protein_coding	interferon-induced very large GTPase 1
+LOC123733300	isg	NW_025548793.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+LOC106600783	interferon	NW_025548950.1	protein_coding	interferon a3
+tbk1	rna_sensing	NW_025549536.1	protein_coding	TANK-binding kinase 1
+LOC106599775	isg	NW_025549825.1	protein_coding	E3 ubiquitin/ISG15 ligase TRIM25-like
+rigi	rna_sensing	NW_025550412.1	protein_coding	RNA sensor RIG-I
+LOC100136933	antigen_presentation	NW_025550923.1	protein_coding	beta-2-microglobulin
+LOC100329141	antigen_presentation	NW_025550923.1	protein_coding	beta-2-microglobulin
+LOC106609830	antigen_presentation	NW_025550923.1	protein_coding	beta-2-microglobulin
+LOC106576676	antigen_presentation	NW_025550923.1	protein_coding	beta-2-microglobulin

@@ -1,0 +1,13 @@
+category	pattern	note
+interferon	interferon	interferons, receptors, regulatory factors (IRFs), interferon-induced and interferon-stimulated genes
+interferon_signalling	signal transducer and activator of transcription [12]\b	STAT1, STAT2
+interferon_signalling	tyrosine-protein kinase JAK1|non-receptor tyrosine-protein kinase TYK2|Janus kinase 1|tyrosine kinase 2	JAK1, TYK2
+isg	\bMx\b|myxovirus	Mx GTPases
+isg	radical S-adenosyl methionine domain-containing protein 2|viperin	viperin (rsad2)
+isg	ISG15|ubiquitin-like protein ISG	ISG15
+isg	tripartite motif-containing protein 25\b|E3 ubiquitin/ISG15 ligase	TRIM25
+rna_sensing	DDX58|RIG-I|DExD/H-box helicase 58|DHX58|LGP2|mitochondrial antiviral-signaling protein	RIG-I like receptors and MAVS
+rna_sensing	toll-like receptor (3|7|8|22)\b	endosomal and fish-specific RNA-sensing TLRs
+rna_sensing	TANK-binding kinase 1$|stimulator of interferon genes|serine/threonine-protein kinase TBK1	TBK1, STING
+antigen_presentation	major histocompatibility complex class I\b|class I histocompatibility antigen|beta-2-microglobulin|antigen peptide transporter|tapasin	MHC class I pathway
+ipnv_locus	region:NC_059467.1:14868429-15450628	all genes within 200 kb of the span from ula1 (nae1, NEDD8-activating enzyme E1 regulatory subunit) to the two B-cadherin (cdh1) genes on ssa26, the major IPNV resistance locus
