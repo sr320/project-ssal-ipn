@@ -21,14 +21,21 @@
 # read.
 #
 # The full BAM (about 6 GB) is deleted when the task is done. Resumable.
+#
+# Whole genome (for the polymorphic-CpG mask, item B step 4): GENO_CHRS=all
+# keeps every chromosome and scaffold and writes to geno/bam-all/, leaving
+# the five-chromosome BAMs and their markers alone. The two strand BAMs come
+# to about 5-6 GB per fish, so about 100 GB on scrubbed for all 18:
+#   sbatch --export=ALL,GENO_CHRS=all code/12-genotypes.sh
 set -uo pipefail
 source code/00-config.sh
 s=$(sample "${SLURM_ARRAY_TASK_ID:-1}")
 GENO=$WORK/geno
 GENO_CHRS=${GENO_CHRS:-NC_059442.1 NC_059443.1 NC_059444.1 NC_059445.1 NC_059446.1}
 T=${SLURM_CPUS_PER_TASK:-4}
-mkdir -p "$GENO/bam" "$GENO/tmp" logs
-[ -f "$GENO/bam/$s.done" ] && { echo "$s already done"; exit 0; }
+if [ "$GENO_CHRS" = all ]; then BAMDIR=$GENO/bam-all; else BAMDIR=$GENO/bam; fi
+mkdir -p "$BAMDIR" "$GENO/tmp" logs
+[ -f "$BAMDIR/$s.done" ] && { echo "$s already done"; exit 0; }
 
 bam=$GENO/tmp/$s.deduplicated.bam
 if [ ! -f "$bam.ok" ]; then
@@ -39,11 +46,13 @@ fi
 # rname=~"^(a|b|c)$"; the dots are left as regex wildcards, which is harmless here
 re="^($(echo $GENO_CHRS | sed 's/ /|/g'))\$"
 for st in CT GA; do
-  run samtools view -@ "$T" -u -q 20 -e "[XG]==\"$st\" && rname=~\"$re\"" "$bam" \
-    | run samtools sort -@ "$T" -m 2G -T "$GENO/tmp/$s.$st" -o "$GENO/bam/$s.$st.bam.part" - \
-    && mv "$GENO/bam/$s.$st.bam.part" "$GENO/bam/$s.$st.bam" && run samtools index "$GENO/bam/$s.$st.bam" \
+  filter="[XG]==\"$st\""
+  [ "$GENO_CHRS" = all ] || filter="$filter && rname=~\"$re\""
+  run samtools view -@ "$T" -u -q 20 -e "$filter" "$bam" \
+    | run samtools sort -@ "$T" -m 2G -T "$GENO/tmp/$s.$st" -o "$BAMDIR/$s.$st.bam.part" - \
+    && mv "$BAMDIR/$s.$st.bam.part" "$BAMDIR/$s.$st.bam" && run samtools index "$BAMDIR/$s.$st.bam" \
     || { echo "$s: $st strand BAM failed"; exit 1; }
-  echo "$s $st: $(run samtools view -c "$GENO/bam/$s.$st.bam") reads"
+  echo "$s $st: $(run samtools view -c "$BAMDIR/$s.$st.bam") reads"
 done
-touch "$GENO/bam/$s.done"
+touch "$BAMDIR/$s.done"
 rm -f "${bam:?}" "$bam.ok"

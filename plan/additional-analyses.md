@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B, C, E and F are done, D has a first pass, and G waits on data.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B, C, E and F are done (B step 4 has scripts, not yet run), D has a first pass, and G waits on data.
 
 ## Why this plan exists
 
@@ -110,9 +110,28 @@ chromosomes, pairs within a group differ at 31-45% of sites (one read drawn
 per fish) and pairs between groups at 46-52%, with no overlap; the genetic
 axis correlates with methylation PC2 at r = -0.78. The groups match the QC
 clusters for 17 of 18 fish; `G1_HK5` is genetically in group B. Recorded as
-`genetic_group` in `data/samples.tsv`. Not done: step 4 below (masking
-polymorphic CpGs and rerunning the window test), and whether the groups are
+`genetic_group` in `data/samples.tsv`. Not done: whether the groups are
 families or strains (question for the collaborator).
+
+**Step 4: scripts written 2026-11-30, not yet run.** Why it matters: genetic
+groups are uneven across treatments (G1 2 A / 4 B, G2 3 / 3, G6 4 / 2), and
+G6 vs G1, the most uneven contrast, is the one with an excess left after the
+global adjustment. Order of jobs on Hyak:
+
+1. `sbatch --export=ALL,GENO_CHRS=all code/12-genotypes.sh`: strand BAMs
+   for the whole genome under `geno/bam-all/` (about 100 GB on scrubbed).
+2. `sbatch --array=1-60 --export=ALL,GENO_CHRS=all code/12b-call-variants.sh`:
+   SNPs on the 29 chromosomes and the remaining scaffolds, both strands; the
+   five chromosomes already called are reused.
+3. `sbatch code/16-snp-mask.sh`: drops every CpG whose C or G is a SNP,
+   rebuilds the 1 kb windows (`tiles-1000-snpmask/`), and checks whether
+   windows significant in earlier runs hold masked CpGs more often than
+   tested windows (`output/geno/snp-mask/mask-vs-dss.tsv`).
+4. The window test on masked windows, same model as `perm-global-adj`, real
+   labels and 20 shuffles (commands in the header of `code/16-snp-mask.sh`).
+
+If the G6 vs G1 excess goes away, the window signal is genetic and not
+treatment.
 
 **Question.** Do the two QC clusters correspond to genetic groups (families or
 crosses)?

@@ -24,6 +24,8 @@
 # Chance rate for the sex test (shuffle sex within genetic group; cells of
 # treatment by genetic group are too small to shuffle within):
 #   sbatch --array=0-20 --export="ALL,SET=sex,PERMUTE_VAR=sex_sdY,PERMUTE_STRATA=genetic_group,FORMULA=group + genetic_group + sex_sdY" code/09b-dss-permute.sh
+# Windows with polymorphic CpGs left out (after code/16-snp-mask.sh):
+#   sbatch --array=0-20 --export="ALL,TILE_SUFFIX=-snpmask,SET=snpmask-global-adj,FORMULA=group + qc_cluster + sex_sdY + global_meth" code/09b-dss-permute.sh
 # Other settings:
 #   sbatch --export=ALL,EXCLUDE=,FORMULA=group,SET=group-only code/09b-dss-permute.sh
 # Each task rebuilds dss/perm-<SET>/permutations.tsv from the finished
@@ -35,8 +37,10 @@ UNIT=${UNIT:-window}
 DSS=$WORK/dss
 SET=${SET:-no-G1_HK5}
 if [ "$UNIT" = window ]; then
-  TILES=$QC/sample-qc/tiles-$TILE; FEATURES=""
+  TILES=$QC/sample-qc/tiles-$TILE${TILE_SUFFIX:-}; FEATURES=""
+  [ -z "${TILE_SUFFIX:-}" ] || [ -f "$TILES/all.done" ] || { echo "no finished windows in $TILES (TILE_SUFFIX=-snpmask needs code/16-snp-mask.sh)"; exit 1; }
 else
+  [ -z "${TILE_SUFFIX:-}" ] || { echo "TILE_SUFFIX applies to windows only"; exit 1; }
   TILES=$WORK/features/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; SET=$UNIT-$SET
   [ -f "$WORK/features/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
 fi

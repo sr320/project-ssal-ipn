@@ -27,6 +27,8 @@
 #
 # A single custom run:
 #   sbatch --array=1 --export=ALL,RUN=mytest,FORMULA="group + sex_sdY",EXCLUDE=G6_HK3 code/09-dss.sh
+# Windows with polymorphic CpGs left out (code/16-snp-mask.sh): add
+# TILE_SUFFIX=-snpmask; see that script for the full command.
 # Results go to gannet under output/dss/<run>/.
 set -uo pipefail
 source code/00-config.sh
@@ -35,9 +37,11 @@ UNIT=${UNIT:-window}
 DSS=$WORK/dss
 mkdir -p "$DSS" "$CORE/tools/Rlib" logs
 if [ "$UNIT" = window ]; then
-  TILES=$QC/sample-qc/tiles-$TILE; FEATURES=""; PREFIX=""
+  TILES=$QC/sample-qc/tiles-$TILE${TILE_SUFFIX:-}; FEATURES=""; PREFIX=""
   [ -f "$QC/sample-qc/sample-qc.done" ] || { echo "run code/08-sample-qc.sh first"; exit 1; }
+  [ -z "${TILE_SUFFIX:-}" ] || [ -f "$TILES/all.done" ] || { echo "no finished windows in $TILES (TILE_SUFFIX=-snpmask needs code/16-snp-mask.sh)"; exit 1; }
 else
+  [ -z "${TILE_SUFFIX:-}" ] || { echo "TILE_SUFFIX applies to windows only"; exit 1; }
   TILES=$WORK/features/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; PREFIX="$UNIT-"
   [ -f "$WORK/features/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
 fi
