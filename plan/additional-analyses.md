@@ -1,6 +1,6 @@
 # Additional analyses from the current data
 
-Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B, C, E and F are done (B step 4 has scripts, not yet run), D has a first pass, and G waits on data.
+Written 2026-11-28. Status of every item: **planned, not started**, unless noted. Items A, B, C, E and F are done, D has a first pass, and G waits on data.
 
 ## Why this plan exists
 
@@ -40,7 +40,7 @@ main workflow.
 | Order | Analysis | Why this position | Compute |
 |---|---|---|---|
 | 1 | A. Global methylation shift (**done**) | Cheap, bears directly on treatment | minutes |
-| 2 | B. Relatedness from genotypes (**done**) | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
+| 2 | B. Relatedness from genotypes and SNP mask (**done**) | Resolves the largest unknown (the two clusters) | hours, needs BAMs |
 | 3 | C. Targeted gene sets (**done**) | High power per test, cheap once the list exists | minutes |
 | 4 | D. Reference methylome (**first pass done**) | Certain output, independent of treatment | about an hour |
 | 5 | E. Variability between fish (**done**) | Cheap, exploratory | minutes |
@@ -113,25 +113,31 @@ clusters for 17 of 18 fish; `G1_HK5` is genetically in group B. Recorded as
 `genetic_group` in `data/samples.tsv`. Not done: whether the groups are
 families or strains (question for the collaborator).
 
-**Step 4: scripts written 2026-11-30, not yet run.** Why it matters: genetic
-groups are uneven across treatments (G1 2 A / 4 B, G2 3 / 3, G6 4 / 2), and
-G6 vs G1, the most uneven contrast, is the one with an excess left after the
-global adjustment. Order of jobs on Hyak:
+**Step 4: done 2026-12-01** (`code/12-genotypes.sh` and
+`code/12b-call-variants.sh` with `GENO_CHRS=all`, `code/16-snp-mask.sh`;
+results on gannet under `output/geno/snp-mask/` and
+`output/dss/snpmask-global-adj/`, `output/dss/perm-snpmask-global-adj/`).
+Genotypes were called genome-wide: 2.71 million SNP positions, and 335,240
+CpGs with reads are polymorphic, in 292,450 windows. In each library 0.82-0.84%
+of CpGs and about 0.9% of reads sit on a SNP. Those CpGs read 49-52% methylated
+against 82-85% overall, as C>T alleles should. Windows significant in the
+earlier runs hold them no more often than tested windows (odds ratio
+0.84-1.18, every p >= 0.16).
 
-1. `sbatch --export=ALL,GENO_CHRS=all code/12-genotypes.sh`: strand BAMs
-   for the whole genome under `geno/bam-all/` (about 100 GB on scrubbed).
-2. `sbatch --array=1-60 --export=ALL,GENO_CHRS=all code/12b-call-variants.sh`:
-   SNPs on the 29 chromosomes and the remaining scaffolds, both strands; the
-   five chromosomes already called are reused.
-3. `sbatch code/16-snp-mask.sh`: drops every CpG whose C or G is a SNP,
-   rebuilds the 1 kb windows (`tiles-1000-snpmask/`), and checks whether
-   windows significant in earlier runs hold masked CpGs more often than
-   tested windows (`output/geno/snp-mask/mask-vs-dss.tsv`).
-4. The window test on masked windows, same model as `perm-global-adj`, real
-   labels and 20 shuffles (commands in the header of `code/16-snp-mask.sh`).
+Then the window test was rerun with those CpGs removed, using the same
+model as `perm-global-adj` (group + QC cluster + sex + global methylation,
+without `G1_HK5`) and 20 label shuffles:
 
-If the G6 vs G1 excess goes away, the window signal is genetic and not
-treatment.
+| Contrast | Unmasked (median of shuffles) | Masked (median) | Shuffles as high, masked |
+|---|---|---|---|
+| G2 vs G1 | 274 (269) | 271 (278) | 12 of 20 |
+| G6 vs G1 | 339 (242) | 316 (250) | 3 of 20 |
+| G6 vs G2 | 244 (246) | 245 (256) | 12 of 20 |
+
+The G6 vs G1 excess, already weak, is now within chance. Masking removed
+few of its windows, so SNPs were not driving it. At this depth, no
+contrast has locus-specific windows beyond chance once the global shift is
+in the model.
 
 **Question.** Do the two QC clusters correspond to genetic groups (families or
 crosses)?
