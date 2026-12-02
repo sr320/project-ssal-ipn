@@ -219,9 +219,12 @@ CpGs; overall methylation 84.6%; 81.3% of CpGs highly methylated, 13.4%
 intermediate, 5.4% unmethylated. Methylation falls to 16% just downstream of
 the start of protein-coding genes. Delivered: per-CpG table for five pools,
 bedGraph tracks, gene-start and gene-body profiles, promoter and gene body
-methylation per gene. Not done: step 3 (duplicated gene pairs; needs a list
-of ohnolog pairs), repeats (needs a repeat annotation), calling unmethylated
-regions, bigWig tracks.
+methylation per gene. Unmethylated and low-methylated regions called
+2026-12-01 (`code/17-low-meth-regions.sh`; `output/methylome/regions/`):
+28,660 UMRs, mostly at gene starts, and 48,161 LMRs, mostly in gene bodies
+and between genes, at FDR 2.3%; 54% of protein-coding promoters overlap a
+UMR. Not done: step 3 (duplicated gene pairs; needs a list of ohnolog
+pairs), repeats (needs a repeat annotation), bigWig tracks.
 
 **Question.** What does the methylation landscape of Atlantic salmon head
 kidney look like on Ssal_v3.1?

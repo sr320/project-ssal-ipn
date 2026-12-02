@@ -20,11 +20,16 @@ whole-genome bisulfite sequencing (WGBS) methylome of Atlantic salmon
 - **Genes:** methylation falls from about 82% several kilobases away to 16%
   just downstream of the start of protein-coding genes. Promoters have a
   median of 40% and gene bodies 84%.
+- **Low-methylated regions:** segmentation finds 28,660 unmethylated regions
+  (UMRs), mostly at gene starts, and 48,161 low-methylated regions (LMRs),
+  mostly in gene bodies and between genes. 54% of protein-coding promoters
+  overlap a UMR.
 - **Files provided:**
   - per-CpG counts for the whole set, the reference pool and each
     treatment group;
   - genome browser tracks;
   - promoter and gene body methylation for 65,350 annotated genes;
+  - UMR and LMR coordinates with annotation;
   - a list of 335,240 CpGs that are polymorphic in these fish.
 
 ## Background
@@ -130,6 +135,31 @@ from strand-separated reads:
 
 Every CpG whose C or G is at a SNP position was flagged.
 
+### Unmethylated and low-methylated regions
+
+Regions were called on the reference pool, following the approach of
+MethylSeekR (Burger et al. 2013), in base R:
+- **Input:** 38.6 million CpGs with ten or more reads, with polymorphic CpGs
+  removed.
+- **Smoothing:** methylation at each CpG was pooled with its two neighbours.
+  Neighbours more than 1 kb away were not used, and such a gap ends a
+  region.
+- **Candidates:** runs of consecutive CpGs with smoothed methylation below
+  50%.
+- **Minimum size:** the smallest number of CpGs for which runs in data with
+  methylation shuffled among CpGs of the same chromosome (three shuffles)
+  number at most 5% of the real ones. That was 6 CpGs (FDR 2.3%).
+- **Classes:** regions with 30 or more CpGs are UMRs and the rest LMRs, as
+  in MethylSeekR. CpGs here are those that passed the read filter (about 80%
+  of all CpGs), so regions near the cut-off could be classed differently at
+  full coverage.
+- **Annotation:** overlap with protein-coding promoters (as above), then
+  gene bodies, otherwise intergenic; distance from the region centre to the
+  nearest protein-coding gene start; and pooled methylation per treatment
+  group.
+- Partially methylated domains were not modelled. Only 5% of CpGs are below
+  20% methylation, as in tissues without them.
+
 ## Data records
 
 All files are on the Roberts Lab gannet server under
@@ -149,6 +179,9 @@ CpG.
 | `methylome/biotype-summary.tsv` | Promoter and gene body methylation by gene biotype |
 | `methylome/profile-gene-start.tsv`, `profile-gene-body.tsv` | Methylation profiles around gene starts and along gene bodies |
 | `methylome/methylome.pdf` and PNGs | Figures |
+| `methylome/regions/regions.tsv.gz` | UMRs and LMRs: chromosome, start (0-based), end, class, CpGs, length, pooled methylation (ref, G1, G2, G6), annotation, nearest protein-coding gene and distance to its start |
+| `methylome/regions/regions.bed.gz` | The same regions as BED for genome browsers (name = class, score = methylation × 10) |
+| `methylome/regions/summary.tsv`, `fdr.tsv`, `promoters.tsv` | Region summary by class, FDR by minimum size, promoter overlap |
 | `geno/snp-mask/polymorphic-cpgs.tsv.gz` | 335,240 CpGs at SNP positions: chromosome, C position, libraries with reads, pooled methylation |
 | `methylation/<library>.CpG.CpG_report.merged_CpG_evidence.cov.gz` | Per-library strand-merged CpG counts |
 | `dedup/<library>.deduplicated.bam` | Per-library deduplicated alignments |
@@ -213,6 +246,25 @@ fraction is what lower depth produces.
   loci are mostly highly methylated (medians 85–89%). Many of these are
   multicopy and some may be inactive copies.
 
+### Unmethylated and low-methylated regions
+
+| | Regions | Median CpGs | Median length | Total | Median methylation | At a protein-coding promoter | Gene body | Intergenic | Within 1 kb of a gene start |
+|---|---|---|---|---|---|---|---|---|---|
+| UMR | 28,660 | 48 | 1,647 bp | 56.8 Mb | 4.8% | 73.6% | 12.3% | 14.1% | 68.7% |
+| LMR | 48,161 | 10 | 424 bp | 25.4 Mb | 20.0% | 15.1% | 44.2% | 40.8% | 15.9% |
+
+- **UMRs** behave like CpG-island promoters: 83% are below 10%
+  methylation, and most sit at gene starts.
+- **LMRs** behave like distal regulatory elements: they are small and
+  partly methylated (56% between 10% and 30%), and mostly in gene bodies or
+  between genes.
+- **Promoters:** of 43,005 protein-coding promoters, 53.7% overlap a UMR,
+  and 69.4% overlap a UMR or an LMR.
+- **Coverage:** the regions cover 82 Mb, about 3% of the genome.
+- **Treatment groups:** mean methylation in the regions is the same in G1,
+  G2 and G6 (UMRs 6.41%, 6.43% and 6.39%; LMRs 20.4%, 20.5% and 20.2%), so
+  the regions do not depend on group.
+
 ### Polymorphic CpGs
 
 - **Size of the set:** 2.71 million SNP positions; 335,240 CpGs with reads
@@ -230,7 +282,8 @@ fraction is what lower depth produces.
   - The per-group pools let users check whether a region of interest
     depends on group.
 - **Mask polymorphic CpGs:** use `polymorphic-cpgs.tsv.gz` to remove them
-  before calling low-methylated regions or comparing alleles. A CpG reading
+  before calling regions or comparing alleles (the regions provided here
+  already exclude them). A CpG reading
   near 50% may be heterozygous for a C>T variant rather than
   hemi-methylated.
 - **Genetic structure:** the fish come from two genetic groups, which is the
@@ -251,6 +304,7 @@ All scripts are in https://github.com/sr320/project-ssal-ipn (`code/`):
 - `14-pool-methylome.sh` and `14-methylome-summary.R`: pooling and summaries.
 - `12-genotypes.sh`, `12b-call-variants.sh` and `16-snp-mask.sh`:
   polymorphic CpGs.
+- `17-low-meth-regions.sh` and `17-low-meth-regions.R`: UMRs and LMRs.
 
 Tools ran in the Roberts Lab bioinformatics container on UW Hyak.
 
@@ -265,8 +319,6 @@ Tools ran in the Roberts Lab bioinformatics container on UW Hyak.
    - promoter and gene body methylation of duplicated gene pairs from the
      salmonid whole-genome duplication (needs a list of ohnolog pairs);
    - methylation of repeats (needs a repeat annotation for Ssal_v3.1);
-   - calls of unmethylated and low-methylated regions, with polymorphic CpGs
-     masked;
    - bigWig versions of the tracks.
 5. A choice of journal (for example *Scientific Data*, *GigaByte* or *Data
    in Brief*), and the formatting and figures it requires.
