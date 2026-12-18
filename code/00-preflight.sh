@@ -21,10 +21,10 @@ else
   echo "  MISSING  cutadapt  (install it with  bash code/00-install-cutadapt.sh)"; ok=0
 fi
 first=$(all_samples | head -1)_1.fastq.gz
-if wget --spider --quiet "$GANNET_WEB/raw/$first"; then
-  echo "  ok       raw reads on gannet ($GANNET_WEB/raw)"
+if wget --spider --quiet "$GANNET_WEB/raw/$RAW_SUB$first"; then
+  echo "  ok       raw reads for $SEQRUN on gannet ($GANNET_WEB/raw/$RAW_SUB)"
 else
-  echo "  MISSING  $GANNET_WEB/raw/$first"
+  echo "  MISSING  $GANNET_WEB/raw/$RAW_SUB$first  (run $SEQRUN)"
   echo "           stage the reads with code/01-download-to-gannet.sh, or fix GANNET_WEB in code/00-config.sh"; ok=0
 fi
 host=${GANNET_SSH%%:*}

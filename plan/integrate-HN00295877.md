@@ -1,6 +1,6 @@
 # Integrating the second sequencing run (Macrogen HN00295877)
 
-Written 2026-12-18. Status: **plan, nothing started.**
+Written 2026-12-18. Status: step 1 (staging) running on gannet since 2026-12-18; step 2 scripts ready.
 
 ## What arrived
 
@@ -71,9 +71,11 @@ same library and near zero for a new one.
 
 ### 2. QC run 2 on its own
 
-- FastQC and MultiQC on the run 2 FASTQs (`02-fastqc-raw.sh`,
-  `02b-multiqc.sh` pointed at the new directory). Output to
-  `output/qc/fastqc-raw-HN00295877/` and its own MultiQC report.
+- FastQC and MultiQC on the run 2 FASTQs:
+  `sbatch --export=ALL,SEQRUN=2 code/02-fastqc-raw.sh`, then the same for
+  `code/02b-multiqc.sh`. Output to `output/qc/fastqc-raw-HN00295877/`,
+  `output/qc/multiqc-raw-HN00295877/` and `output/qc/flowcell-lane-HN00295877.tsv`.
+  **Scripts ready 2026-12-18** (`SEQRUN` in `code/00-config.sh`); not yet run.
 - Read the flowcell and lane from the read headers. Run 1 was one flowcell
   and one lane, so run is a clean batch variable.
 - Check per-base content and adaptase tail. CLIP=15 and the M-bias ignore

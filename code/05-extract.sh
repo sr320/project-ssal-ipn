@@ -30,6 +30,7 @@
 #   sbatch --account=coenv --partition=compute --array=3 code/05-extract.sh
 set -euo pipefail
 source code/00-config.sh
+run1_only
 s=$(sample "$SLURM_ARRAY_TASK_ID"); base=$s.deduplicated
 mkdir -p "$METH"
 if [ ! -f "$METH/$s.done" ]; then

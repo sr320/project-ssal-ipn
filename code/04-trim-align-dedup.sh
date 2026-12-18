@@ -40,6 +40,7 @@
 #           them (they can be regenerated from the raw reads).
 set -euo pipefail
 source code/00-config.sh
+run1_only
 s=$(sample "$SLURM_ARRAY_TASK_ID"); t=$SLURM_CPUS_PER_TASK
 CLIP=${CLIP:-15}; MAXINS=${MAXINS:-1000}; CHUNK=${CHUNK:-10000000}
 PARALLEL=${PARALLEL:-7}; P=${P:-2}; SUBSET=${SUBSET:-}

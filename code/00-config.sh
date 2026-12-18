@@ -35,7 +35,6 @@ CORE=${CORE:-/gscratch/srlab/$USER/project-ssal-ipn}
 # creation. Arrays are throttled (6 libraries at a time) to limit how much
 # sits here at once; finished files move to gannet.
 WORK=${WORK:-/gscratch/scrubbed/$USER/project-ssal-ipn}
-RAW=$WORK/raw                      # transient, one library per job
 TRIM=$WORK/trim                    # reads transient; logs kept
 ALN=$WORK/bismark                  # chunk BAMs transient; reports kept
 DEDUP=$WORK/dedup                  # deduplicated BAMs, until extraction
@@ -44,7 +43,23 @@ QC=$WORK/qc
 GENOME_DIR=${GENOME_DIR:-$CORE/genome}   # Ssal_v3.1.fa.gz + Bisulfite_Genome/
 
 SAMPLES=$REPO/data/samples.tsv
-LINKS=$REPO/20261126_HN00292532_WGB_Report/assets/spgs/HN00292532_18samples_md5sum_DownloadLink.txt
+# Sequencing run (Macrogen order). Both runs hold the same 36 file names, so
+# run 2 sits in its own folder on gannet and on scrubbed, and its QC goes to
+# folders ending in -HN00295877. Pick it with  --export=ALL,SEQRUN=2
+#   1  HN00292532  delivered 2026-11-26  gannet raw/              (default)
+#   2  HN00295877  delivered 2026-12-15  gannet raw/HN00295877/
+SEQRUN=${SEQRUN:-1}
+case $SEQRUN in
+  1|HN00292532) SEQRUN=HN00292532; RUN_SUFFIX=""; RAW_SUB=""
+                LINKS=$REPO/20261126_HN00292532_WGB_Report/assets/spgs/HN00292532_18samples_md5sum_DownloadLink.txt ;;
+  2|HN00295877) SEQRUN=HN00295877; RUN_SUFFIX="-HN00295877"; RAW_SUB="HN00295877/"
+                LINKS=$REPO/20261215_HN00295877_WGB_Report/assets/spgs/HN00295877_18samples_md5sum_DownloadLink.txt ;;
+  *) echo "unknown SEQRUN=$SEQRUN (use 1 or 2)" >&2; return 1 2>/dev/null || exit 1 ;;
+esac
+RAW=$WORK/raw${RUN_SUFFIX:+/$SEQRUN}  # transient, one library per job
+# Steps that read one run only. Alignment onward (04, 05) still uses run 1
+# alone until the combined pipeline is written (plan/integrate-HN00295877.md).
+run1_only() { [ "$SEQRUN" = HN00292532 ] || { echo "SEQRUN=$SEQRUN: this step handles run 1 only for now (see plan/integrate-HN00295877.md, step 4)" >&2; exit 1; }; }
 GENOME_URL=https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/905/237/065/GCF_905237065.1_Ssal_v3.1/GCF_905237065.1_Ssal_v3.1_genomic.fna.gz
 
 # Lab bioinformatics container (newest build unless SIF is set).
@@ -70,7 +85,8 @@ all_samples() { awk 'NR>1{print $1}' "$SAMPLES"; }
 # Pull both FASTQ files of one library from gannet into $RAW and check them
 # against Macrogen's md5sums. Resumes partial files; skips verified ones.
 # RAW_SOURCE=macrogen fetches from the Macrogen links instead (for a pilot
-# before gannet is set up; the links expire about 2026-12-10).
+# before gannet is set up; run 1 links expired about 2026-12-10, run 2
+# links expire about 2026-12-29).
 fetch_raw() {
   local s=$1 r f want url
   mkdir -p "$RAW"
@@ -78,7 +94,7 @@ fetch_raw() {
     f=${s}_$r.fastq.gz
     [ -f "$RAW/$f.ok" ] && [ -s "$RAW/$f" ] && continue
     want=$(tr -d '\r' < "$LINKS" | awk -F'\t' -v f="$f" '$1==f{print $3}')
-    url=$GANNET_WEB/raw/$f
+    url=$GANNET_WEB/raw/$RAW_SUB$f
     [ "${RAW_SOURCE:-gannet}" = macrogen ] && url=$(tr -d '\r' < "$LINKS" | awk -F'\t' -v f="$f" '$1==f{print $4}')
     wget --continue --tries=5 --no-verbose -O "$RAW/$f" "$url" || return 1
     if [ "$(md5sum "$RAW/$f" | cut -d' ' -f1)" = "$want" ]; then

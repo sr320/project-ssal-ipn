@@ -87,6 +87,17 @@ sbatch code/09b-dss-permute.sh          # 20 null runs with shuffled group label
 sbatch code/10-features.sh             # gene and promoter counts; then 09 and 09b with --export=ALL,UNIT=gene (or promoter)
 ```
 
+### Run 2 (HN00295877)
+
+The second order holds the same 18 libraries, staged on gannet under `raw/HN00295877/`. `SEQRUN=2` points a step at it (default `SEQRUN=1`). Raw read QC works now; alignment and extraction (04, 05) refuse `SEQRUN=2` until the combined pipeline is written (`plan/integrate-HN00295877.md`, step 4).
+
+```bash
+git pull                                              # on klone, in the clone
+SEQRUN=2 bash code/00-preflight.sh                    # checks raw/HN00295877/ on gannet
+sbatch --export=ALL,SEQRUN=2 code/02-fastqc-raw.sh    # 18 tasks -> qc/fastqc-raw-HN00295877/
+sbatch --export=ALL,SEQRUN=2 code/02b-multiqc.sh      # after all 18 -> qc/multiqc-raw-HN00295877/, flowcell-lane-HN00295877.tsv
+```
+
 ### Pilot: one library first
 
 Depth is low (about 3.5-5.0x raw per library), so one library goes through the whole pipeline before the rest, to measure what survives. It also tests the scripts. The pilot fetches `G1_HK1` straight from Macrogen (`RAW_SOURCE=macrogen`), so it needs neither gannet nor the other 34 files; the genome index must be built first.
