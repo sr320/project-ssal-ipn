@@ -11,6 +11,7 @@ DNA methylation response of Atlantic salmon (*Salmo salar*) to infectious pancre
 - Paired-end 2 × 151 bp, Accel-NGS Methyl-Seq library kit, EZ DNA Methylation-Gold conversion.
 - 36 FASTQ files, 85 GB compressed, 218 Gb of sequence. 34.7–49.2 M read pairs per library, about 3.5–5.0× raw depth of the ~3 Gb genome.
 - Download links and md5sums: `20261126_HN00292532_WGB_Report/assets/spgs/HN00292532_18samples_md5sum_DownloadLink.txt`. **Links expire two weeks after delivery (about 2026-12-10).**
+- **Run 2:** Macrogen order HN00295877, delivered 2026-12-15, the same 18 libraries sequenced deeper (23.0–29.8 Gb each, 489 Gb in all). Report in `20261215_HN00295877_WGB_Report/`. The file names match run 1, so run 2 is staged in its own directory, `raw/HN00295877/` on gannet. **Links expire about 2026-12-29.** Integration plan: `plan/integrate-HN00295877.md`.
 
 ## Experimental design
 

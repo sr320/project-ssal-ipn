@@ -1,0 +1,202 @@
+# Integrating the second sequencing run (Macrogen HN00295877)
+
+Written 2026-12-18. Status: **plan, nothing started.**
+
+## What arrived
+
+| | Run 1 (HN00292532) | Run 2 (HN00295877) | Combined |
+|---|---|---|---|
+| Delivered | 2026-11-26 | 2026-12-15 | |
+| Libraries | 18 (G1, G2, G6 × HK1–HK6) | the same 18 names | 18 |
+| Chemistry | PE 2×151, Accel-NGS Methyl-Seq, EZ Gold | identical | |
+| Gb per library | 10.5–14.9 | 23.0–29.8 | 34–44 |
+| Total sequence | 218 Gb | 489 Gb | 707 Gb |
+| Compressed FASTQ | 85 GB | ~185 GB | ~270 GB |
+| Q30 | | 92.1–93.7% | |
+| GC | | 25.2–26.3% | |
+
+Report: `20261215_HN00295877_WGB_Report/`. Links and md5sums:
+`20261215_HN00295877_WGB_Report/assets/spgs/HN00295877_18samples_md5sum_DownloadLink.txt`.
+
+**The download links expire two weeks after delivery, about 2026-12-29.**
+Staging on gannet comes first and should start now.
+
+This is the deeper sequencing that the results summary asked for. Run 1
+gave 1.7–2.4× per CpG per library. Adding run 2 multiplies raw sequence by
+about 3.2, so expect roughly **5–7× per CpG** after duplicates. Duplication
+will be higher than run 1's 9–14%, because run 2 resamples the same
+molecules.
+
+## Assumption to confirm first
+
+The plan assumes run 2 is **the same libraries put back on the sequencer**,
+not new libraries from the same DNA. The identical names and kit suggest
+that, but the report does not say so. It matters for duplicates:
+
+- **Same libraries:** PCR duplicates span the two runs. Reads from both runs
+  must be deduplicated **together**, per library.
+- **New libraries from the same DNA:** deduplicate each run separately, then
+  merge. Duplicates across runs would be coincidence, not PCR copies.
+
+Confirm with Macrogen (or the collaborator who ordered it). Step 2 below
+also checks it from the data: the cross-run duplicate rate is high for the
+same library and near zero for a new one.
+
+## Principles
+
+- **Run 1 results stay as they are.** Tag the repository before any change
+  (`git tag run1-final`). Combined results go to new directories, so the
+  dashboard, results summary and data note can cite either.
+- **One pipeline, both runs.** Same trimming (CLIP=15), MAXINS=1000 and
+  extraction settings as run 1, unless M-bias on run 2 says otherwise.
+- **Fix the analysis before looking.** The final model, contrasts, thresholds
+  and number of permutations are written down (step 6) before any combined
+  differential test runs. The depth check made a prediction, and this is the
+  chance to test it honestly.
+- **Same compute pattern.** Stage on gannet, stream one library at a time to
+  Hyak, ckpt first, push outputs back to gannet, link from the dashboard.
+
+## Steps
+
+### 1. Stage run 2 on gannet (now, before 2026-12-29)
+
+- Run 2 file names are identical to run 1 (`G1_HK1_1.fastq.gz` and so on).
+  They **must not** go into the existing `raw/`. Put them in
+  `raw/HN00295877/`, with its own `md5-verified.txt`.
+- Change `code/01-download-to-gannet.sh` to take the links file as an
+  argument (or a `RUN` variable). Run it on gannet in tmux:
+  `bash code/01-download-to-gannet.sh <gannet>/raw/HN00295877 <links file>`.
+- About 185 GB. Check that gannet has room first.
+- Done when all 36 files show OK against Macrogen's md5sums.
+
+### 2. QC run 2 on its own
+
+- FastQC and MultiQC on the run 2 FASTQs (`02-fastqc-raw.sh`,
+  `02b-multiqc.sh` pointed at the new directory). Output to
+  `output/qc/fastqc-raw-HN00295877/` and its own MultiQC report.
+- Read the flowcell and lane from the read headers. Run 1 was one flowcell
+  and one lane, so run is a clean batch variable.
+- Check per-base content and adaptase tail. CLIP=15 and the M-bias ignore
+  settings (R1 3 bp, R2 9 bp) were chosen on run 1. Confirm them on one run 2
+  library before the full array.
+
+### 3. Pilot on one library (`G1_HK1`)
+
+Align run 2 of `G1_HK1` alone and check:
+
+- mapping efficiency and conversion, against run 1;
+- M-bias, against run 1;
+- **duplicates across runs**: deduplicate run 1 + run 2 together and compare
+  with each run alone. This settles the same-library question.
+- **identity**: genotype concordance between run 1 and run 2 at the SNPs
+  already called (`code/12-genotypes.sh`, `12b-call-variants.sh`). A
+  library label swap at Macrogen would show here.
+- per-CpG methylation agreement between runs at shared covered CpGs. The two
+  runs are technical replicates of one library, so they should match closely.
+
+### 4. Pipeline changes for two runs per library
+
+In `code/00-config.sh` and `code/04-trim-align-dedup.sh`:
+
+- A list of runs (raw directory and links file each). `fetch_raw` pulls a
+  library's reads from every run and checks each file against its own run's
+  md5sums.
+- Trim **each run separately** (so the logs stay per run), then align all
+  chunks of all runs, then **one `deduplicate_bismark --multiple` call over
+  every chunk BAM of the library** (if step 3 confirms same libraries).
+- Name the chunks by run (`G1_HK1.r1.chunk00`, `G1_HK1.r2.chunk00`), so the
+  Bismark reports can be split by run later.
+- A `RELEASE` variable (default `v2`) that moves work to
+  `$WORK/v2/` on Hyak and `output/v2/` on gannet, so nothing from run 1 is
+  overwritten.
+
+Simplest and cleanest is to realign run 1 from raw alongside run 2. Run 1's
+chunk BAMs were deleted after deduplication, and it is only 30% of the
+combined data. (A cheaper alternative is to deduplicate run 1's existing
+deduplicated BAM together with run 2's chunk BAMs. It gives nearly the same
+result, but provenance is messier. Use it only if compute is short.)
+
+Resource check: each library is now about 3× the reads. Extraction
+(`05-extract.sh`) cannot resume and was sized for about 2×. Expect it to
+overrun ckpt's 4–5 hour window. Plan to send 05 to `cpu-g2-mem2x` or
+`coenv` from the start, or split extraction by chromosome.
+
+### 5. Reprocess all 18 libraries
+
+`04` (array 1–18%6), then `05`, `06-collect-metrics.sh`, `02b-multiqc.sh`.
+New numbers for the dashboard: reads per run, duplication, mapping, conversion
+and CpG depth per library (≥1, ≥5, ≥10 reads), combined and by run.
+
+Done when every library has a combined deduplicated BAM, merged CpG coverage
+and coverage table on gannet under `output/v2/`.
+
+### 6. Write down the combined analysis before running it
+
+In `plan/integrate-HN00295877.md` (this file), before any combined test:
+
+- **Primary model:** `group + genetic_group + sex_sdY + global_meth`, without
+  `G1_HK5`, polymorphic CpGs masked. This is the run 1 final model.
+  `global_meth` is recomputed from the combined data.
+- **Run as a factor:** not needed in the model if both runs come from the
+  same library, because every library has both runs. Check that it is not
+  needed by comparing run 1 and run 2 methylation per library (step 7).
+- **Units:** 1 kb windows (as run 1, for direct comparison), genes,
+  promoters, and **new at this depth**: single CpGs and DMRs (DSS
+  `DMLtest`/`callDMR` with smoothing, or dmrseq), in CpGs with ≥5 reads in
+  every library.
+- **Contrasts:** G2 vs G1, G6 vs G1, G6 vs G2.
+- **Null:** 100 label permutations within genetic-group strata (run 1 used
+  20). Results reported as observed against the permutation distribution,
+  not nominal FDR alone.
+- **Prediction from the run 1 depth check:** an excess over chance against
+  control (77 windows at run 1 depth, rising with depth), and **no** excess
+  for G6 vs G2. Record the prediction here and report whether it held.
+- **Pre-specified antiviral set:** the same 335 genes, unless the
+  collaborators revise the list before the combined test runs.
+
+### 7. Re-run the analyses on combined data
+
+Each one writes to `output/v2/...` and keeps its run 1 counterpart.
+
+| Order | Step | Script | What changes with depth |
+|---|---|---|---|
+| 1 | Run 1 vs run 2 agreement per library | new, small | technical replicate check; G1_HK5 should look the same in both runs if it is a sample property |
+| 2 | Sample QC on windows | `08-sample-qc.sh` | more windows pass filters |
+| 3 | Genotypes, relatedness, SNP mask | `12-genotypes.sh`, `12b-call-variants.sh`, `16-snp-mask.sh` | more SNPs, better per-fish calls; recheck the two genetic groups |
+| 4 | Global methylation shift | `11-global-methylation.sh` | does the 0.61-point shift replicate; update `global_meth` in the sample sheet |
+| 5 | Window, gene, promoter DSS + permutations | `09-dss.sh`, `09b-dss-permute.sh`, `10-features.sh` | the main test of the prediction |
+| 6 | Single-CpG and DMR calls + permutations | new (`18-dmr.*`) | only possible at this depth |
+| 7 | Target gene set | `13-target-genes.sh` | more power per gene |
+| 8 | Variability between fish | `15-variability.sh` | |
+| 9 | Reference methylome, low/unmethylated regions | `14-pool-methylome.sh`, `17-low-meth-regions.sh` | about 3× pooled depth; more CpGs at ≥10× |
+| 10 | Depth curve extended | `09-dss.sh` with downsampling | thin combined data to run 1 depth and halves; check the curve |
+
+### 8. Reports and dashboard
+
+- Dashboard: a "Run 2" section with staging, QC and reprocessing progress
+  first, then combined results beside run 1. Run 1 numbers stay visible.
+- `README.md`: data section lists both orders and both raw directories.
+- `data/samples.tsv`: add per-library read counts by run if useful; update
+  `global_meth` (combined) as a new column, keep the run 1 value.
+- `reports/results-summary.md`: a new version for the combined data, stating
+  what replicated and what did not.
+- `reports/methylome-data-note.md`: update to the combined reference
+  methylome. That is the strongest product and gains the most from depth.
+
+## Storage and compute
+
+| | Estimate |
+|---|---|
+| gannet raw, new | ~185 GB |
+| gannet BAMs, combined (dedup) | ~2.5× run 1's dedup BAMs |
+| Hyak scrubbed per library in flight | ~15 GB raw + trimmed + chunk BAMs; 6 at a time |
+| Alignment | ~3× run 1 per library |
+| Extraction | ~3× run 1; likely too long for ckpt |
+
+## Open questions
+
+1. Same libraries resequenced, or new libraries? (Macrogen, and step 3.)
+2. Why the order went in: was it the full deeper run, or is more coming?
+3. The collaborator questions in `reports/results-summary.md` still stand,
+   especially sampling and extraction batches (for the global shift) and
+   whether the two genetic groups are families.
