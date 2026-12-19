@@ -157,6 +157,16 @@ sbatch --account=srlab --partition=cpu-g2-mem2x --array=7 --export=ALL,RELEASE=v
 
 Pass the same `--export` settings as the original job (`RELEASE`, `WORK`, `DEDUP_MODE`). The same works for `05-extract.sh`.
 
+If a 05 array was chained to the 04 array (`--dependency=aftercorr`), cancelling a 04 task leaves its 05 task waiting forever. Cancel that 05 task too and chain a new one to the moved task:
+
+```bash
+scancel 44400000_7 44400001_7      # the 04 task and its chained 05 task
+j=$(sbatch --parsable --account=srlab --partition=cpu-g2-mem2x --array=7 --export=ALL,RELEASE=v2 code/04-trim-align-dedup.sh)
+sbatch --array=7 --dependency=afterok:${j}_7 --export=ALL,RELEASE=v2 code/05-extract.sh
+```
+
+A requeued ckpt task goes back behind the array's `%8` limit, so another library can take its slot and it may wait hours to restart; that is a good time to move it. `cpu-g2-mem2x` is shared with other groups, so the moved task may wait a few minutes for a free node.
+
 ### What is kept where
 
 | Files | Hyak scrubbed | Gannet |
