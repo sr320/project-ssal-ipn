@@ -192,6 +192,28 @@ Resource check: each library is now about 3× the reads. Extraction
 overrun ckpt's 4–5 hour window. Plan to send 05 to `cpu-g2-mem2x` or
 `coenv` from the start, or split extraction by chromosome.
 
+Allocations that are not preempted, all usable for this run (confirmed
+2026-12-18):
+
+| Account / partition | CPUs | Memory | Fits at once |
+|---|---|---|---|
+| `srlab` / `cpu-g2-mem2x` | 32 | 503 GB | one 04 task (32 CPUs, 160 GB), or one 05 task |
+| `coenv` / `compute` | 40 | 188 GB | one 04 task, or one 05 task (24 CPUs, 80 GB) |
+| `coenv` / `cpu-g2` | 28 | | one 04 task with `PARALLEL=6` |
+
+So for the full run: 05 on these two from the start (one library each at a
+time), and 04 on ckpt with these as overflow for libraries that keep being
+preempted. For example:
+
+```bash
+sbatch --account=coenv --partition=compute --array=1-9%1 --export=ALL,RELEASE=v2 code/05-extract.sh
+sbatch --account=srlab --partition=cpu-g2-mem2x --array=10-18%1 --export=ALL,RELEASE=v2 code/05-extract.sh
+```
+
+The two arrays split the libraries (1-9 and 10-18). Two tasks on the same
+library at the same moment would collide, since a library is only skipped
+once it is marked done.
+
 ### 5. Reprocess all 18 libraries
 
 `04` (array 1–18%6), then `05`, `06-collect-metrics.sh`, `02b-multiqc.sh`.
