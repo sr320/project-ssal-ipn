@@ -1,6 +1,6 @@
 # Integrating the second sequencing run (Macrogen HN00295877)
 
-Written 2026-12-18. Status: step 1 (staging) running on gannet since 2026-12-18; step 2 scripts ready.
+Written 2026-12-18. Status: steps 1 (staging) and 2 (raw QC) **done 2026-12-18**; step 3 (pilot) next.
 
 ## What arrived
 
@@ -12,6 +12,8 @@ Written 2026-12-18. Status: step 1 (staging) running on gannet since 2026-12-18;
 | Gb per library | 10.5–14.9 | 23.0–29.8 | 34–44 |
 | Total sequence | 218 Gb | 489 Gb | 707 Gb |
 | Compressed FASTQ | 85 GB | ~185 GB | ~270 GB |
+| Read pairs per library | 34.7–49.2 M | 76.3–98.8 M | 111–144 M |
+| Flowcell, lane | `25HFNYLT4`, lane 8 (instrument LH00688) | `255WHFLT4`, lane 1 (instrument LH01236) | |
 | Q30 | | 92.1–93.7% | |
 | GC | | 25.2–26.3% | |
 
@@ -60,6 +62,9 @@ same library and near zero for a new one.
 
 ### 1. Stage run 2 on gannet (now, before 2026-12-29)
 
+**Done 2026-12-18.** All 36 files in gannet `raw/HN00295877/`, every md5sum
+matching Macrogen's list (13:36–16:29, about 18 MB/s).
+
 - Run 2 file names are identical to run 1 (`G1_HK1_1.fastq.gz` and so on).
   They **must not** go into the existing `raw/`. Put them in
   `raw/HN00295877/`, with its own `md5-verified.txt`.
@@ -75,7 +80,31 @@ same library and near zero for a new one.
   `sbatch --export=ALL,SEQRUN=2 code/02-fastqc-raw.sh`, then the same for
   `code/02b-multiqc.sh`. Output to `output/qc/fastqc-raw-HN00295877/`,
   `output/qc/multiqc-raw-HN00295877/` and `output/qc/flowcell-lane-HN00295877.tsv`.
-  **Scripts ready 2026-12-18** (`SEQRUN` in `code/00-config.sh`); not yet run.
+  `SEQRUN` in `code/00-config.sh` selects the run.
+
+**Result, 2026-12-18** (FastQC array 44360303, 18 of 18 completed;
+MultiQC job 44360304 queued behind it on ckpt):
+
+- **One flowcell and lane** for all 18 libraries (`255WHFLT4`, lane 1), on a
+  different instrument from run 1. Run is a clean batch, fully crossed with
+  library.
+- **Yield:** 76.3–98.8 M read pairs per library (`G1_HK4` lowest, as in
+  run 1). GC 24–26%, as expected after conversion.
+- **Quality:** R1 is better than run 1 at every position (mean Q40.6 against
+  Q39.5 over bases 16–50). R2 from base 7 onward matches or beats run 1.
+- **Adapters:** at most 2.5–4.7% at the 3' end, the same as run 1.
+- **Base content:** identical to run 1 at every position of R1, and at
+  every position of R2 from base 4 onward, including the adaptase tail
+  (R2 bases 4–20) that CLIP=15 removes.
+- **The one difference: R2 bases 1–3.** Run 2 reads mostly T there (70%)
+  where run 1 read mostly G (80%), and quality is low (mean Q28.5, lower
+  quartile Q16.5). Every per-tile quality failure in run 2 (1,424
+  tile-position cells, in 10 of 18 R2 files) is at R2 bases 1–3; none
+  elsewhere, none in R1. These look like early-cycle calling problems on
+  this flowcell, not a library difference, since base 4 on is identical.
+  **CLIP=15 removes these bases before alignment, so no settings change.**
+- Consequence for later steps: keep CLIP=15 and the M-bias ignores
+  (R1 3 bp, R2 9 bp); confirm on the pilot's M-bias as planned.
 - Read the flowcell and lane from the read headers. Run 1 was one flowcell
   and one lane, so run is a clean batch variable.
 - Check per-base content and adaptase tail. CLIP=15 and the M-bias ignore

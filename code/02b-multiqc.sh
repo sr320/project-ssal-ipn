@@ -17,7 +17,7 @@ source code/00-config.sh
 # qc/flowcell-lane-HN00295877.tsv):  sbatch --export=ALL,SEQRUN=2 code/02b-multiqc.sh
 r=$RUN_SUFFIX
 if ls "$QC"/fastqc-raw$r/*_fastqc.zip >/dev/null 2>&1; then
-  run multiqc -q -f -o "$QC/multiqc-raw$r" --title "Raw reads, Macrogen $SEQRUN" "$QC/fastqc-raw$r"
+  run multiqc -q -f -o "$QC/multiqc-raw$r" -n multiqc_report.html --title "Raw reads, Macrogen $SEQRUN" "$QC/fastqc-raw$r"
   cat "$QC"/fastqc-raw$r/*.flowcell.tsv > "$QC/flowcell-lane$r.tsv"
   echo "flowcell and lane per library ($SEQRUN):"; cut -f2 "$QC/flowcell-lane$r.tsv" | sort | uniq -c
 fi
