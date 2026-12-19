@@ -39,7 +39,7 @@ mkdir -p "$OUT" logs
 for f in "$POOL" "$MASK"; do                     # fetch from gannet if scrubbed has lost them
   if [ ! -s "$f" ]; then
     rel=${f#$WORK/}
-    wget -q -O "$f.part" "$GANNET_WEB/output/$rel" && mv "$f.part" "$f" || { echo "missing $rel on scrubbed and gannet"; exit 1; }
+    wget -q -O "$f.part" "$OUTWEB/$rel" && mv "$f.part" "$f" || { echo "missing $rel on scrubbed and gannet"; exit 1; }
   fi
 done
 

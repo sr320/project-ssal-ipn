@@ -55,7 +55,7 @@ count_one() {
   local s=$1 unit=$2 cov=$METH/$1.CpG.CpG_report.merged_CpG_evidence.cov.gz
   [ -f "$FEAT/$unit/$s.done" ] && return 0
   if [ ! -s "$cov" ]; then
-    wget -q -O "$cov.part" "$GANNET_WEB/output/methylation/$(basename "$cov")" \
+    wget -q -O "$cov.part" "$OUTWEB/methylation/$(basename "$cov")" \
       && mv "$cov.part" "$cov" || { echo "$s: no coverage file on scrubbed or gannet"; return 1; }
   fi
   # Features are indexed by 10 kb bin; the coverage file is in position

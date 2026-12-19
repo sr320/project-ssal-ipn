@@ -39,7 +39,7 @@ mkdir -p "$BAMDIR" "$GENO/tmp" logs
 
 bam=$GENO/tmp/$s.deduplicated.bam
 if [ ! -f "$bam.ok" ]; then
-  wget -q -c -O "$bam" "$GANNET_WEB/output/dedup/$s.deduplicated.bam" && run samtools quickcheck "$bam" && touch "$bam.ok" \
+  wget -q -c -O "$bam" "$OUTWEB/dedup/$s.deduplicated.bam" && run samtools quickcheck "$bam" && touch "$bam.ok" \
     || { echo "$s: could not fetch the BAM from gannet"; exit 1; }
 fi
 

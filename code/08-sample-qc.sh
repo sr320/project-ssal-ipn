@@ -32,7 +32,7 @@ tile_one() {
   local s=$1 cov=$METH/$1.CpG.CpG_report.merged_CpG_evidence.cov.gz
   [ -f "$TILES/$s.done" ] && return 0
   if [ ! -s "$cov" ]; then
-    wget -q -O "$cov.part" "$GANNET_WEB/output/methylation/$(basename "$cov")" \
+    wget -q -O "$cov.part" "$OUTWEB/methylation/$(basename "$cov")" \
       && mv "$cov.part" "$cov" || { echo "$s: no coverage file on scrubbed or gannet"; return 1; }
   fi
   # columns in: chr start end pct meth unmeth; out: chr window_start meth total cpgs

@@ -44,7 +44,7 @@ if [ ! -f "$OUT/pool.done" ]; then
   i=0
   for s in $(all_samples); do
     i=$((i + 1)); cov=$METH/$s.CpG.CpG_report.merged_CpG_evidence.cov.gz
-    [ -s "$cov" ] || wget -q -O "$cov" "$GANNET_WEB/output/methylation/$(basename "$cov")" || { echo "$s: no coverage file"; exit 1; }
+    [ -s "$cov" ] || wget -q -O "$cov" "$OUTWEB/methylation/$(basename "$cov")" || { echo "$s: no coverage file"; exit 1; }
     zcat "$cov" | awk -F'\t' -v OFS='\t' -v i="$i" '{print $1, $2, i, $5, $5 + $6}'
   done | LC_ALL=C sort -t "$(printf '\t')" -k1,1 -k2,2n -S 48G --parallel="$T" -T "$OUT/tmp" \
     | awk -F'\t' -v OFS='\t' -v map="$map" -v groups="$groups" -v out="$OUT" -v mt="$MIN_TRACK" '

@@ -1,6 +1,6 @@
 # Integrating the second sequencing run (Macrogen HN00295877)
 
-Written 2026-12-18. Status: steps 1 (staging) and 2 (raw QC) **done 2026-12-18**; step 3 (pilot) next.
+Written 2026-12-18. Status: steps 1 (staging) and 2 (raw QC) **done 2026-12-18**; step 4 scripts written and tested with fake tools; step 3 (pilot) ready to submit.
 
 ## What arrived
 
@@ -113,7 +113,25 @@ MultiQC job 44360304 queued behind it on ckpt):
 
 ### 3. Pilot on one library (`G1_HK1`)
 
-Align run 2 of `G1_HK1` alone and check:
+Runs the step 4 pipeline on one library, deduplicating jointly and also
+each run on its own:
+
+```bash
+sbatch --array=1 --export=ALL,RELEASE=v2,PER_RUN_DEDUP=1 code/04-trim-align-dedup.sh
+RELEASE=v2 bash code/04b-pilot-summary.sh G1_HK1       # login node, when 04 is done
+```
+
+`04b-pilot-summary.sh` writes `qc/pilot/G1_HK1.summary.tsv` and
+`G1_HK1.reading.txt` (on gannet under `output/v2/qc/pilot/`): pairs,
+mapping, CpG and CHH methylation and duplicates for each run and combined,
+the duplicates found only across runs, and CpG methylation by read position
+for each run. Its reading of the cross-run duplicates (at least 1% of
+alignments: same libraries; under 0.1%: separate libraries) sets
+`DEDUP_MODE` for step 5. The per-run deduplicated BAMs go to gannet
+`output/v2/dedup/` for the identity and agreement checks, which still need a
+script.
+
+It checks:
 
 - mapping efficiency and conversion, against run 1;
 - M-bias, against run 1;
@@ -140,6 +158,28 @@ In `code/00-config.sh` and `code/04-trim-align-dedup.sh`:
 - A `RELEASE` variable (default `v2`) that moves work to
   `$WORK/v2/` on Hyak and `output/v2/` on gannet, so nothing from run 1 is
   overwritten.
+
+**Written 2026-12-18; tested with fake tools, not yet on Hyak.**
+
+- `code/00-config.sh`: `RELEASE=v2` puts work in `$WORK/v2` and results in
+  gannet `output/v2/`; unset keeps the run 1 layout exactly. `set_run` points
+  fetching and md5 checks at one run; `SEQRUNS` lists the runs to combine
+  (`"1 2"` in v2). `OUTWEB` is where later steps read results from gannet
+  (08, 10, 12, 14, 16, 17 now use it). Without `RELEASE=v2`, 04 and 05 refuse
+  run 2, so run 1 results cannot be overwritten.
+- `code/04-trim-align-dedup.sh`: trims, checks and splits each run, names
+  files by order number (`G1_HK1.HN00295877_1.chunk03`), aligns every
+  chunk, then deduplicates. `DEDUP_MODE=joint` (default) is one
+  deduplication over all chunks of both runs; `per-run` deduplicates each
+  run and concatenates. `PER_RUN_DEDUP=1` adds per-run BAMs, reports and
+  M-bias tables to a joint run (the pilot). In the run 1 layout, file names
+  are unchanged.
+- `code/06-collect-metrics.sh`: with `RELEASE=v2` writes
+  `docs/metrics-v2.js` and `output/v2/`, summing reports over both runs.
+- Dry runs checked: both layouts, both deduplication modes, resuming, the
+  guards, and the cross-run duplicate count against known fake data (same
+  library: 1,664 of 9,000 found, exactly the true number; separate
+  libraries: 0).
 
 Simplest and cleanest is to realign run 1 from raw alongside run 2. Run 1's
 chunk BAMs were deleted after deduplication, and it is only 30% of the
