@@ -264,6 +264,20 @@ Each one writes to `output/v2/...` and keeps its run 1 counterpart.
 | Alignment | ~3× run 1 per library |
 | Extraction | ~3× run 1; likely too long for ckpt |
 
+Scrubbed was 97% full across all users on 2026-12-18 (5.3 TB free). If it
+is short for the full run, up to **5 TB of `/gscratch/coenv/sr320`** may be
+used as temporary space (8.8 TB free on that volume that day). Point a job
+at it with `WORK`, which `code/00-config.sh` honours (`v2/` is added under
+it):
+
+```bash
+sbatch --export=ALL,RELEASE=v2,WORK=/gscratch/coenv/sr320/project-ssal-ipn code/04-trim-align-dedup.sh
+```
+
+Every step of one release must use the same `WORK`, since 05 and later read
+04's files from there. That space is not scrubbed, so empty it once results
+are on gannet.
+
 ## Open questions
 
 1. Same libraries resequenced, or new libraries? (Macrogen, and step 3.)
