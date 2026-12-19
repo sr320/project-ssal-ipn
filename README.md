@@ -140,6 +140,23 @@ Hyak stops and requeues checkpoint jobs every 4–5 hours and can preempt them a
 
   On `coenv`/`cpu-g2`, 28 CPUs is one alignment task at a time (the script asks for 32 by default; Bismark's `PARALLEL=6` fits 28).
 
+### Moving a task off ckpt
+
+Every step saves its progress, so a library that keeps being preempted can move to a lab allocation and carry on where it stopped. See how often each task has been requeued:
+
+```bash
+bash code/00-requeues.sh 04-trim-align
+```
+
+Then cancel that one ckpt task **before** resubmitting it, since two tasks working on the same library at once would collide. For example, for library 7 in array 44400000:
+
+```bash
+scancel 44400000_7
+sbatch --account=srlab --partition=cpu-g2-mem2x --array=7 --export=ALL,RELEASE=v2 code/04-trim-align-dedup.sh
+```
+
+Pass the same `--export` settings as the original job (`RELEASE`, `WORK`, `DEDUP_MODE`). The same works for `05-extract.sh`.
+
 ### What is kept where
 
 | Files | Hyak scrubbed | Gannet |

@@ -8,9 +8,15 @@
 #SBATCH --time=2-00:00:00
 #SBATCH --array=1-18%6
 #SBATCH --output=logs/%x_%A_%a.out
-# Methylation extraction from the deduplicated BAM of one library:
-# per-context calls, bedGraph/coverage, genome-wide CpG report, and a
-# strand-merged CpG coverage file (input for DSS / methylKit / dmrseq).
+# Methylation extraction from the deduplicated BAM of one library, in two
+# steps that each leave a marker:
+#   1. per-context calls and bedGraph/coverage (grows with read depth)
+#   2. coverage2cytosine: genome-wide CpG report and the strand-merged CpG
+#      coverage file (input for DSS / methylKit / dmrseq); a fixed ~50 min,
+#      set by the genome, not the depth
+# The extractor's own --cytosine_report was dropped on 2026-12-18: it wrote
+# the same report as step 2 (identical size for every run 1 library), was
+# read by nothing, and cost ~50 min per library.
 # Bases ignored at the 5' end of each read default to 3 for R1 and 9 for R2,
 # chosen from the M-bias table of the pilot library G1_HK1: R1 is unstable
 # over bases 1-3, and leftover adaptase tail inflates non-CpG methylation
@@ -21,13 +27,17 @@
 # When the library is done its outputs go to gannet: the merged CpG coverage
 # file is copied (it stays on Hyak for differential methylation), and the
 # deduplicated BAM, CpG report, bedGraph, coverage and per-read context
-# files are moved. If the push fails they stay on scrubbed until
+# files are moved. RELEASE=v2 extracts the combined runs (output/v2/):
+#   sbatch --export=ALL,RELEASE=v2 code/05-extract.sh If the push fails they stay on scrubbed until
 # code/07-archive-to-gannet.sh is run.
 #
-# The extractor cannot resume, so a preempted task starts that step again;
-# it should fit inside ckpt's 4-5 hour window at this depth. If it does not,
-# resubmit on a lab allocation (see code/00-config.sh), for example
-#   sbatch --account=coenv --partition=compute --array=3 code/05-extract.sh
+# A preempted task repeats only the step it was in. Run 1 took ~30 min for
+# step 1 and ~50 min for step 2; at the combined depth expect ~1.5 h and
+# ~50 min, inside ckpt's 4-5 hour window. A library that keeps being
+# preempted can be moved to a lab allocation (README, "Moving a task off
+# ckpt"), for example
+#   scancel 44400000_3
+#   sbatch --account=coenv --partition=compute --array=3 --export=ALL,RELEASE=v2 code/05-extract.sh
 set -euo pipefail
 source code/00-config.sh
 run1_only
@@ -39,12 +49,14 @@ if [ ! -f "$METH/$s.done" ]; then
       --ignore "${IGNORE_R1:-3}" --ignore_r2 "${IGNORE_R2:-9}" \
       --ignore_3prime "${IGNORE_3P_R1:-0}" --ignore_3prime_r2 "${IGNORE_3P_R2:-0}" \
       --gzip --bedGraph --buffer_size 20G \
-      --cytosine_report --genome_folder "$GENOME_DIR" \
       --parallel $((SLURM_CPUS_PER_TASK / 3)) -o "$METH" "$DEDUP/$base.bam"
     touch "$METH/$s.extract.done"
   fi
-  run coverage2cytosine --merge_CpG --gzip --genome_folder "$GENOME_DIR" \
-    --dir "$METH" -o "$s.CpG" "$METH/$base.bismark.cov.gz"
+  if [ ! -f "$METH/$s.c2c.done" ]; then
+    run coverage2cytosine --merge_CpG --gzip --genome_folder "$GENOME_DIR" \
+      --dir "$METH" -o "$s.CpG" "$METH/$base.bismark.cov.gz"
+    touch "$METH/$s.c2c.done"
+  fi
 
   # CpG coverage summary (strands merged): mean depth over all CpGs in the
   # genome, share of CpGs with at least 1, 3, 5 and 10 reads, and a depth

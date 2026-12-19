@@ -162,7 +162,7 @@ archive_sample() {
             methylation/mbias/$s.* dedup/$s.deduplication_report.txt \
             "bismark/$s[._]*_PE_report.txt" "trim/$s*.pass?.log" &&
   to_gannet --move dedup/$s.deduplicated.bam \
-            methylation/$s.deduplicated.CpG_report.txt.gz methylation/$s.CpG.CpG_report.txt.gz \
+            methylation/$s.CpG.CpG_report.txt.gz \
             methylation/$s.deduplicated.bismark.cov.gz methylation/$s.deduplicated.bedGraph.gz \
             methylation/*_context_$s.deduplicated.txt.gz &&
   touch "$METH/$s.archived" && echo "$s archived to gannet"

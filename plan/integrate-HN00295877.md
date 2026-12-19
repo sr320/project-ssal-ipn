@@ -187,10 +187,30 @@ combined data. (A cheaper alternative is to deduplicate run 1's existing
 deduplicated BAM together with run 2's chunk BAMs. It gives nearly the same
 result, but provenance is messier. Use it only if compute is short.)
 
-Resource check: each library is now about 3× the reads. Extraction
-(`05-extract.sh`) cannot resume and was sized for about 2×. Expect it to
-overrun ckpt's 4–5 hour window. Plan to send 05 to `cpu-g2-mem2x` or
-`coenv` from the start, or split extraction by chromosome.
+Resource check: each library is now about 3× the reads.
+
+- **Alignment (04)** took 1.6–3.5 h per library for run 1 on ckpt, six at a
+  time, never preempted. At about 3.3× the reads expect 7–9 h per library,
+  so about one requeue each; a requeue repeats at most one 10 M-pair chunk
+  (~35 min). ckpt is the faster place overall because it runs many libraries
+  at once; the lab allocations fit one 04 task each.
+- **Extraction (05)**, revised 2026-12-18 from run 1's output timestamps:
+  run 1 took ~2 h 15 min per library, of which only ~30 min grows with depth
+  (calls ~20 min, coverage ~10 min). Two ~50 min steps are genome-wide and
+  fixed, and one of them, the extractor's own `--cytosine_report`, duplicated
+  what `coverage2cytosine` writes next (identical size in every library) and
+  was read by nothing. It is dropped, and 05 now has two resumable steps:
+  calls plus coverage (~1.5 h at the combined depth), then `coverage2cytosine`
+  (~50 min). Both fit ckpt's window, so **05 also runs on ckpt**. The
+  earlier plan to run 05 only on lab allocations scaled the whole run 1 time
+  by 3.3 and was wrong. The pilot's extraction checks these estimates.
+
+**ckpt first for everything; lab allocations for libraries that keep being
+preempted.** `bash code/00-requeues.sh 04-trim-align` lists each task's
+requeue count. A task past two or three requeues is moved: cancel that
+ckpt task, then resubmit the same array index on a lab allocation. The step
+markers mean it continues where it stopped (README, "Moving a task off
+ckpt"). Cancel first: a library run by two tasks at once collides.
 
 Allocations that are not preempted, all usable for this run (confirmed
 2026-12-18):
@@ -199,24 +219,23 @@ Allocations that are not preempted, all usable for this run (confirmed
 |---|---|---|---|
 | `srlab` / `cpu-g2-mem2x` | 32 | 503 GB | one 04 task (32 CPUs, 160 GB), or one 05 task |
 | `coenv` / `compute` | 40 | 188 GB | one 04 task, or one 05 task (24 CPUs, 80 GB) |
-| `coenv` / `cpu-g2` | 28 | | one 04 task with `PARALLEL=6` |
-
-So for the full run: 05 on these two from the start (one library each at a
-time), and 04 on ckpt with these as overflow for libraries that keep being
-preempted. For example:
-
-```bash
-sbatch --account=coenv --partition=compute --array=1-9%1 --export=ALL,RELEASE=v2 code/05-extract.sh
-sbatch --account=srlab --partition=cpu-g2-mem2x --array=10-18%1 --export=ALL,RELEASE=v2 code/05-extract.sh
-```
-
-The two arrays split the libraries (1-9 and 10-18). Two tasks on the same
-library at the same moment would collide, since a library is only skipped
-once it is marked done.
+| `coenv` / `cpu-g2` | 28 | | one 04 task with `PARALLEL=6`, or one 05 task |
 
 ### 5. Reprocess all 18 libraries
 
-`04` (array 1–18%6), then `05`, `06-collect-metrics.sh`, `02b-multiqc.sh`.
+On ckpt, after the pilot (G1_HK1 is done by it):
+
+```bash
+j=$(sbatch --parsable --array=2-18%8 --export=ALL,RELEASE=v2 code/04-trim-align-dedup.sh)
+sbatch --array=2-18%8 --dependency=aftercorr:$j --export=ALL,RELEASE=v2 code/05-extract.sh
+```
+
+`aftercorr` starts extraction of each library as soon as that library's
+alignment succeeds, instead of waiting for all 17. `G1_HK1` is extracted
+after the pilot with `--array=1`.
+
+then `06-collect-metrics.sh` and `02b-multiqc.sh` with `RELEASE=v2`. With
+eight at a time, expect about 20 h for 04 and about 6 h for 05.
 New numbers for the dashboard: reads per run, duplication, mapping, conversion
 and CpG depth per library (≥1, ≥5, ≥10 reads), combined and by run.
 
