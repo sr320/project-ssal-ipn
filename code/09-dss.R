@@ -78,7 +78,7 @@ vars <- all.vars(as.formula(paste("~", rhs)))
 miss <- setdiff(vars, names(ss)); if (length(miss)) stop("not in sample sheet: ", paste(miss, collapse = ", "))
 # Numeric sample-sheet columns named in NUMERIC (default global_meth) stay
 # numeric and are centred; everything else is a factor.
-numeric_vars <- intersect(strsplit(Sys.getenv("NUMERIC", "global_meth,global_meth_v2"), ",")[[1]], vars)
+numeric_vars <- intersect(strsplit(Sys.getenv("NUMERIC", "global_meth,global_meth_v2,dup_v2"), ",")[[1]], vars)
 design <- as.data.frame(lapply(vars, function(v) if (v %in% numeric_vars) ss[[v]] - mean(ss[[v]]) else factor(ss[[v]])))
 names(design) <- vars; rownames(design) <- libs
 if (!"group" %in% vars) stop("the model must contain 'group'")

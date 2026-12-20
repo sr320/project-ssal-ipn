@@ -1,19 +1,19 @@
-sample	group	condition	replicate	tissue	fw_ipnv_day1	sw_ipnv_54dpi	sampled	fish_id	sex_sdY	sdY_reads	qc_cluster	global_meth	genetic_group	global_meth_v2
-G1_HK1	G1	CTRL	1	head_kidney	no	no	68dpi_SW	TODO	F	0	A	83.884	A	84.015
-G1_HK2	G1	CTRL	2	head_kidney	no	no	68dpi_SW	TODO	M	38	A	84.747	A	84.865
-G1_HK3	G1	CTRL	3	head_kidney	no	no	68dpi_SW	TODO	M	96	B	83.75	B	83.866
-G1_HK4	G1	CTRL	4	head_kidney	no	no	68dpi_SW	TODO	M	73	B	84.302	B	84.477
-G1_HK5	G1	CTRL	5	head_kidney	no	no	68dpi_SW	TODO	F	0	A	81.548	B	81.665
-G1_HK6	G1	CTRL	6	head_kidney	no	no	68dpi_SW	TODO	F	0	B	84.209	B	84.35
-G2_HK1	G2	SW-I	1	head_kidney	no	yes	68dpi_SW	TODO	F	0	B	84.914	B	85.041
-G2_HK2	G2	SW-I	2	head_kidney	no	yes	68dpi_SW	TODO	F	0	A	84.448	A	84.569
-G2_HK3	G2	SW-I	3	head_kidney	no	yes	68dpi_SW	TODO	F	0	A	84.742	A	84.866
-G2_HK4	G2	SW-I	4	head_kidney	no	yes	68dpi_SW	TODO	F	0	A	84.917	A	85.031
-G2_HK5	G2	SW-I	5	head_kidney	no	yes	68dpi_SW	TODO	F	0	B	85.014	B	85.107
-G2_HK6	G2	SW-I	6	head_kidney	no	yes	68dpi_SW	TODO	M	107	B	84.92	B	85.01
-G6_HK1	G6	FW+SW-I	1	head_kidney	yes	yes	68dpi_SW	TODO	F	0	A	84.325	A	84.505
-G6_HK2	G6	FW+SW-I	2	head_kidney	yes	yes	68dpi_SW	TODO	F	0	B	85.349	B	85.473
-G6_HK3	G6	FW+SW-I	3	head_kidney	yes	yes	68dpi_SW	TODO	F	0	B	84.474	B	84.631
-G6_HK4	G6	FW+SW-I	4	head_kidney	yes	yes	68dpi_SW	TODO	M	117	A	84.474	A	84.621
-G6_HK5	G6	FW+SW-I	5	head_kidney	yes	yes	68dpi_SW	TODO	M	115	A	85.043	A	85.218
-G6_HK6	G6	FW+SW-I	6	head_kidney	yes	yes	68dpi_SW	TODO	F	0	A	84.791	A	84.898
+sample	group	condition	replicate	tissue	fw_ipnv_day1	sw_ipnv_54dpi	sampled	fish_id	sex_sdY	sdY_reads	qc_cluster	global_meth	genetic_group	global_meth_v2	dup_v2
+G1_HK1	G1	CTRL	1	head_kidney	no	no	68dpi_SW	TODO	F	0	A	83.884	A	84.015	14.76
+G1_HK2	G1	CTRL	2	head_kidney	no	no	68dpi_SW	TODO	M	38	A	84.747	A	84.865	17.73
+G1_HK3	G1	CTRL	3	head_kidney	no	no	68dpi_SW	TODO	M	96	B	83.75	B	83.866	17.78
+G1_HK4	G1	CTRL	4	head_kidney	no	no	68dpi_SW	TODO	M	73	B	84.302	B	84.477	17.89
+G1_HK5	G1	CTRL	5	head_kidney	no	no	68dpi_SW	TODO	F	0	A	81.548	B	81.665	16.94
+G1_HK6	G1	CTRL	6	head_kidney	no	no	68dpi_SW	TODO	F	0	B	84.209	B	84.35	17.49
+G2_HK1	G2	SW-I	1	head_kidney	no	yes	68dpi_SW	TODO	F	0	B	84.914	B	85.041	16.27
+G2_HK2	G2	SW-I	2	head_kidney	no	yes	68dpi_SW	TODO	F	0	A	84.448	A	84.569	19.91
+G2_HK3	G2	SW-I	3	head_kidney	no	yes	68dpi_SW	TODO	F	0	A	84.742	A	84.866	21.09
+G2_HK4	G2	SW-I	4	head_kidney	no	yes	68dpi_SW	TODO	F	0	A	84.917	A	85.031	22.49
+G2_HK5	G2	SW-I	5	head_kidney	no	yes	68dpi_SW	TODO	F	0	B	85.014	B	85.107	24.35
+G2_HK6	G2	SW-I	6	head_kidney	no	yes	68dpi_SW	TODO	M	107	B	84.92	B	85.01	22.75
+G6_HK1	G6	FW+SW-I	1	head_kidney	yes	yes	68dpi_SW	TODO	F	0	A	84.325	A	84.505	15.17
+G6_HK2	G6	FW+SW-I	2	head_kidney	yes	yes	68dpi_SW	TODO	F	0	B	85.349	B	85.473	15.31
+G6_HK3	G6	FW+SW-I	3	head_kidney	yes	yes	68dpi_SW	TODO	F	0	B	84.474	B	84.631	18.76
+G6_HK4	G6	FW+SW-I	4	head_kidney	yes	yes	68dpi_SW	TODO	M	117	A	84.474	A	84.621	14.15
+G6_HK5	G6	FW+SW-I	5	head_kidney	yes	yes	68dpi_SW	TODO	M	115	A	85.043	A	85.218	17.50
+G6_HK6	G6	FW+SW-I	6	head_kidney	yes	yes	68dpi_SW	TODO	F	0	A	84.791	A	84.898	19.27

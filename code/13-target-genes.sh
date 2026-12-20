@@ -19,5 +19,8 @@
 # Results go to gannet under output/targets/.
 set -uo pipefail
 source code/00-config.sh
-run Rscript code/13-target-genes.R data/target-genes.tsv "$WORK/dss" "$WORK/targets" ${RUNS:-ref-adj ref} || exit 1
-to_gannet "targets/*.tsv" || echo "push to gannet failed; results stay in $WORK/targets"
+# TARGETS_OUT (default targets) names the output folder under $WORK, e.g.
+# targets-sensitivity for the pre-registered sensitivity runs.
+OUTD=${TARGETS_OUT:-targets}
+run Rscript code/13-target-genes.R data/target-genes.tsv "$WORK/dss" "$WORK/$OUTD" ${RUNS:-ref-adj ref} || exit 1
+to_gannet "$OUTD/*.tsv" || echo "push to gannet failed; results stay in $WORK/$OUTD"
