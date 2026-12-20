@@ -24,6 +24,7 @@
 # code/10-features.sh); run names get the unit as a prefix, e.g. gene-main:
 #   sbatch --export=ALL,UNIT=gene code/09-dss.sh
 #   sbatch --export=ALL,UNIT=promoter code/09-dss.sh
+# SNP-masked counts (code/10-features.sh with SNP_POSITIONS): add FEATURES_DIR=features-snpmask.
 #
 # A single custom run:
 #   sbatch --array=1 --export=ALL,RUN=mytest,FORMULA="group + sex_sdY",EXCLUDE=G6_HK3 code/09-dss.sh
@@ -42,8 +43,8 @@ if [ "$UNIT" = window ]; then
   [ -z "${TILE_SUFFIX:-}" ] || [ -f "$TILES/all.done" ] || { echo "no finished windows in $TILES (TILE_SUFFIX=-snpmask needs code/16-snp-mask.sh)"; exit 1; }
 else
   [ -z "${TILE_SUFFIX:-}" ] || { echo "TILE_SUFFIX applies to windows only"; exit 1; }
-  TILES=$WORK/features/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; PREFIX="$UNIT-"
-  [ -f "$WORK/features/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
+  TILES=$WORK/${FEATURES_DIR:-features}/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; PREFIX="$UNIT-"
+  [ -f "$WORK/${FEATURES_DIR:-features}/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
 fi
 
 if [ -z "${RUN:-}" ]; then

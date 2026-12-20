@@ -20,6 +20,11 @@
 # CpG coverage files; a CpG inside two overlapping features counts in both.
 # Output on scrubbed: features/<unit>.features.tsv and
 # features/<unit>/<library>.tsv.gz (unit, feature index, meth, total, cpgs).
+#
+# Polymorphic CpGs left out (as code/16-snp-mask.sh does for windows): give
+# the SNP list; counts go to features-snpmask/ (feature tables are shared):
+#   sbatch --export=ALL,RELEASE=v2,SNP_POSITIONS=/gscratch/srlab/$USER/project-ssal-ipn/snp-positions-run1.tsv.gz code/10-features.sh
+# Then pass FEATURES_DIR=features-snpmask to code/09-dss.sh and 09b.
 set -uo pipefail
 source code/00-config.sh
 GTF_URL=${GTF_URL:-https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/905/237/065/GCF_905237065.1_Ssal_v3.1/GCF_905237065.1_Ssal_v3.1_genomic.gtf.gz}
@@ -27,7 +32,13 @@ GTF=${GTF:-$GENOME_DIR/$(basename "$GTF_URL")}
 PROM_UP=${PROM_UP:-1000}
 PROM_DOWN=${PROM_DOWN:-200}
 FEAT=$WORK/features
-mkdir -p "$FEAT/gene" "$FEAT/promoter" logs
+SNP_POSITIONS=${SNP_POSITIONS:-}
+CNT=$FEAT                                  # where the counts go
+if [ -n "$SNP_POSITIONS" ]; then
+  [ -s "$SNP_POSITIONS" ] || { echo "no SNP list at $SNP_POSITIONS"; exit 1; }
+  CNT=$WORK/features-snpmask
+fi
+mkdir -p "$FEAT/gene" "$FEAT/promoter" "$CNT/gene" "$CNT/promoter" logs
 
 if [ ! -s "$GTF" ]; then
   wget -q -O "$GTF.part" "$GTF_URL" && gzip -t "$GTF.part" && mv "$GTF.part" "$GTF" \
@@ -53,14 +64,17 @@ echo "$(($(wc -l < "$FEAT/gene.features.tsv") - 1)) genes in the annotation"
 # ---- counts per library and unit --------------------------------------------
 count_one() {
   local s=$1 unit=$2 cov=$METH/$1.CpG.CpG_report.merged_CpG_evidence.cov.gz
-  [ -f "$FEAT/$unit/$s.done" ] && return 0
+  [ -f "$CNT/$unit/$s.done" ] && return 0
   if [ ! -s "$cov" ]; then
     wget -q -O "$cov.part" "$OUTWEB/methylation/$(basename "$cov")" \
       && mv "$cov.part" "$cov" || { echo "$s: no coverage file on scrubbed or gannet"; return 1; }
   fi
   # Features are indexed by 10 kb bin; the coverage file is in position
   # order, so the list of candidate features changes only when the bin does.
-  zcat "$cov" | awk -F'\t' -v unit="$unit" -v B=10000 '
+  # with a SNP list, drop CpGs whose C (start) or G (end) is a SNP position
+  { if [ -n "$SNP_POSITIONS" ]; then
+      zcat "$cov" | awk -F'\t' 'NR == FNR { snp[$1 FS $2] = 1; next } !(($1 FS $2) in snp) && !(($1 FS $3) in snp)' <(zcat "$SNP_POSITIONS") -
+    else zcat "$cov"; fi; } | awk -F'\t' -v unit="$unit" -v B=10000 '
     BEGIN { OFS = "\t" }
     NR == FNR { if (FNR > 1) { fs[$1] = $4; fe[$1] = $5
                   for (b = int($4 / B); b <= int($5 / B); b++) bins[$3, b] = bins[$3, b] " " $1 } next }
@@ -69,16 +83,16 @@ count_one() {
       for (i = 1; i <= nc; i++) { f = cand[i]
         if ($2 >= fs[f] && $2 <= fe[f]) { m[f] += $5; t[f] += $5 + $6; n[f]++ } } }
     END { for (f in t) print unit, f, m[f], t[f], n[f] }' "$FEAT/$unit.features.tsv" - \
-    | gzip > "$FEAT/$unit/$s.tsv.gz.part" \
-    && mv "$FEAT/$unit/$s.tsv.gz.part" "$FEAT/$unit/$s.tsv.gz" && touch "$FEAT/$unit/$s.done" \
+    | gzip > "$CNT/$unit/$s.tsv.gz.part" \
+    && mv "$CNT/$unit/$s.tsv.gz.part" "$CNT/$unit/$s.tsv.gz" && touch "$CNT/$unit/$s.done" \
     && echo "$s $unit: counted"
 }
 export -f count_one
-export METH FEAT GANNET_WEB
+export METH FEAT CNT SNP_POSITIONS GANNET_WEB
 
 for unit in gene promoter; do
   all_samples | xargs -P "${SLURM_CPUS_PER_TASK:-4}" -I{} bash -c "count_one {} $unit"
-  for s in $(all_samples); do [ -f "$FEAT/$unit/$s.done" ] || { echo "missing $unit counts for $s"; exit 1; }; done
-  touch "$FEAT/$unit.done"
+  for s in $(all_samples); do [ -f "$CNT/$unit/$s.done" ] || { echo "missing $unit counts for $s"; exit 1; }; done
+  touch "$CNT/$unit.done"
 done
 to_gannet "features/*.features.tsv" || echo "push to gannet failed; feature tables stay in $FEAT"

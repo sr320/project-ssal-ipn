@@ -37,6 +37,10 @@
 #   sbatch --array=1 --export="ALL,TILE_SUFFIX=-snpmask,RUN=snpmask-global-adj,EXCLUDE=G1_HK5,FORMULA=group + qc_cluster + sex_sdY + global_meth" code/09-dss.sh
 #   sbatch --array=0-20 --export="ALL,TILE_SUFFIX=-snpmask,SET=snpmask-global-adj,FORMULA=group + qc_cluster + sex_sdY + global_meth" code/09b-dss-permute.sh
 # Resumable: each step leaves a marker.
+#
+# v2 (both runs), as plan/preregistration-v2.md fixes: mask the run 1 SNP
+# positions, kept in lab storage because scrubbed purges old files:
+#   sbatch --export=ALL,RELEASE=v2,SNP_POSITIONS=/gscratch/srlab/$USER/project-ssal-ipn/snp-positions-run1.tsv.gz code/16-snp-mask.sh
 set -uo pipefail
 source code/00-config.sh
 TILE=${TILE:-1000}
@@ -45,12 +49,17 @@ OUT=$GENO/snp-mask
 TILES=$QC/sample-qc/tiles-$TILE-snpmask
 UNITS=($(seq 59442 59470 | sed 's/.*/NC_0&.1/') scaffolds)
 mkdir -p "$OUT/dropped" "$TILES" logs
-for c in "${UNITS[@]}"; do for t in CT GA; do
-  [ -f "$GENO/calls/$c.$t.tsv.gz.done" ] || { echo "no variant table for $c $t; run code/12b-call-variants.sh with GENO_CHRS=all"; exit 1; }
-done; done
+SNP_POSITIONS=${SNP_POSITIONS:-}        # a finished SNP list (chr, pos) to use instead of step 1
+if [ -n "$SNP_POSITIONS" ]; then
+  [ -s "$SNP_POSITIONS" ] || { echo "no SNP list at $SNP_POSITIONS"; exit 1; }
+else
+  for c in "${UNITS[@]}"; do for t in CT GA; do
+    [ -f "$GENO/calls/$c.$t.tsv.gz.done" ] || { echo "no variant table for $c $t; run code/12b-call-variants.sh with GENO_CHRS=all"; exit 1; }
+  done; done
+fi
 
 # 1. SNP positions, both strands
-SNPS=$OUT/snp-positions.tsv.gz
+SNPS=${SNP_POSITIONS:-$OUT/snp-positions.tsv.gz}
 if [ ! -s "$SNPS" ]; then
   for c in "${UNITS[@]}"; do for t in CT GA; do zcat "$GENO/calls/$c.$t.tsv.gz" | cut -f1,2; done; done \
     | sort -u -k1,1 -k2,2n -S 8G -T "$OUT" | gzip > "$SNPS.part" && mv "$SNPS.part" "$SNPS" || { echo "SNP list failed"; exit 1; }

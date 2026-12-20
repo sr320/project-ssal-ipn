@@ -9,7 +9,7 @@
 #   FORMULA    right-hand side of the model  (default "group + qc_cluster + sex_sdY").
 #              Add global_meth (each library's overall CpG methylation, from
 #              code/11-global-methylation.sh) to test for differences beyond a
-#              genome-wide shift.
+#              genome-wide shift; global_meth_v2 is the same from both runs.
 #   EXCLUDE    comma-separated libraries to leave out (default none)
 #   MIN_READS  reads required in every library (default 10)
 #   MIN_CPGS   covered CpGs required in every library (default 3)
@@ -78,7 +78,7 @@ vars <- all.vars(as.formula(paste("~", rhs)))
 miss <- setdiff(vars, names(ss)); if (length(miss)) stop("not in sample sheet: ", paste(miss, collapse = ", "))
 # Numeric sample-sheet columns named in NUMERIC (default global_meth) stay
 # numeric and are centred; everything else is a factor.
-numeric_vars <- intersect(strsplit(Sys.getenv("NUMERIC", "global_meth"), ",")[[1]], vars)
+numeric_vars <- intersect(strsplit(Sys.getenv("NUMERIC", "global_meth,global_meth_v2"), ",")[[1]], vars)
 design <- as.data.frame(lapply(vars, function(v) if (v %in% numeric_vars) ss[[v]] - mean(ss[[v]]) else factor(ss[[v]])))
 names(design) <- vars; rownames(design) <- libs
 if (!"group" %in% vars) stop("the model must contain 'group'")

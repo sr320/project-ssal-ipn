@@ -41,8 +41,8 @@ if [ "$UNIT" = window ]; then
   [ -z "${TILE_SUFFIX:-}" ] || [ -f "$TILES/all.done" ] || { echo "no finished windows in $TILES (TILE_SUFFIX=-snpmask needs code/16-snp-mask.sh)"; exit 1; }
 else
   [ -z "${TILE_SUFFIX:-}" ] || { echo "TILE_SUFFIX applies to windows only"; exit 1; }
-  TILES=$WORK/features/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; SET=$UNIT-$SET
-  [ -f "$WORK/features/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
+  TILES=$WORK/${FEATURES_DIR:-features}/$UNIT; FEATURES=$WORK/features/$UNIT.features.tsv; SET=$UNIT-$SET
+  [ -f "$WORK/${FEATURES_DIR:-features}/$UNIT.done" ] || { echo "run code/10-features.sh first"; exit 1; }
 fi
 FORMULA=${FORMULA-group + qc_cluster + sex_sdY}
 EXCLUDE=${EXCLUDE-G1_HK5}
