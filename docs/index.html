@@ -213,7 +213,7 @@
   <div>
     <p class="eyebrow">Analysis dashboard</p>
     <h1>Salmon IPNV WGBS</h1>
-    <p class="sub">DNA methylation response of Atlantic salmon (<i>Salmo salar</i>) to infectious pancreatic necrosis virus, by whole-genome bisulfite sequencing of head kidney from 18 fish in three groups: uninfected control (G1), first infection in seawater (G2), and infection in fresh water followed by reinfection in seawater (G6).</p>
+    <p class="sub">DNA methylation response of Atlantic salmon (<i>Salmo salar</i>) to infectious pancreatic necrosis virus, by whole-genome bisulfite sequencing of head kidney from 18 fish in three groups: uninfected control (G1), first infection in seawater (G2), and infection in fresh water followed by reinfection in seawater (G6). This page covers both sequencing runs combined (v2) and the <a href="https://github.com/sr320/project-ssal-ipn/blob/main/plan/preregistration-v2.md">pre-registered</a> re-analysis. The first run alone is on the <a href="run1.html">archived run 1 dashboard</a>.</p>
   </div>
   <div class="meta">
     <div id="updated"></div>
@@ -233,30 +233,15 @@
 <h2>Major issues and findings</h2>
 <section class="findings" id="findings"></section>
 
-<h2>Sample quality</h2>
+<h2>Libraries</h2>
 <section class="card chart-card">
-  <p class="chart-title">Raw sequencing depth by library, run 1</p>
-  <p class="chart-sub">Sequenced bases divided by a 3 Gb genome, before trimming, mapping and duplicate removal</p>
+  <p class="chart-title">Mean CpG depth by library, both runs combined</p>
+  <p class="chart-sub">Strand-merged CpG coverage after joint deduplication; the tick marks the depth from run 1 alone</p>
   <div id="chart"></div>
-  <div class="chart-foot">From the Macrogen raw data statistics (order HN00292532). Gridlines every 1.5×.</div>
+  <div class="chart-foot">Runs HN00292532 and HN00295877. Gridlines every 2×.</div>
 </section>
 
 <div style="height:12px"></div>
-<p class="chart-sub" style="margin:0 0 8px">Run 1 only (HN00292532). The combined data are in the next table.</p>
-<section class="card table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Library</th><th class="num">Read pairs</th><th class="num">Yield (Gb)</th><th class="num">Raw depth</th><th class="num">Q30</th>
-        <th>Raw QC</th><th class="num">R2 tail G, bases 15–19</th><th class="num">Adapter read-through</th><th class="num">Pairs kept</th><th class="num">Unique mapping</th><th class="num">Duplicates</th><th class="num">CpG meth.</th><th class="num">Conversion</th><th class="num">CpG depth</th><th class="num">CpGs ≥ 5 reads</th><th>Files on gannet</th>
-      </tr>
-    </thead>
-    <tbody id="samples"></tbody>
-  </table>
-</section>
-
-<h2>Both runs combined (v2)</h2>
-<p class="chart-sub" style="margin:0 0 8px">Runs HN00292532 and HN00295877 aligned together and deduplicated jointly. Values appear as each library finishes; CpG depth is shown with run 1 alone for comparison. Duplicates are higher than in run 1 because the deeper data resample the same molecules.</p>
 <section class="card table-wrap">
   <table>
     <thead>
@@ -290,7 +275,7 @@
 </section>
 
 <footer>
-  <p>Steps and findings are edited in <code>docs/data.js</code>. Per-library pipeline numbers come from <code>docs/metrics.js</code> (run 1) and <code>docs/metrics-v2.js</code> (both runs), written on Hyak by <code>code/06-collect-metrics.sh</code> (with <code>RELEASE=v2</code> for the second).</p>
+  <p>Steps and findings are edited in <code>docs/data.js</code>. Per-library numbers come from <code>docs/metrics-v2.js</code> (both runs), with run 1 depth from <code>docs/metrics.js</code>, both written on Hyak by <code>code/06-collect-metrics.sh</code>. The run 1 dashboard is frozen in <code>docs/run1.html</code> and <code>docs/run1-data.js</code>.</p>
 </footer>
 </div>
 
@@ -327,23 +312,22 @@ const S = DATA.samples.map((s) => ({ ...s, pairs: s.reads / 2, gb: s.bases / 1e9
 
 $("updated").textContent = "Updated " + DATA.updated;
 const reports = [...DATA.reports];
-if (MQ.onGannet && MQ.raw) reports.push({ href: G + "/qc/multiqc-raw/multiqc_report.html", label: "MultiQC report, raw reads" });
-if (MQ.onGannet && MQ.trimmed) reports.push({ href: G + "/qc/multiqc-trimmed/multiqc_report.html", label: "MultiQC report, trimmed reads" });
+if (MQ.onGannet && MQ.raw) reports.push({ href: G + "/qc/multiqc-raw/multiqc_report.html", label: "MultiQC report, raw reads, run 1" });
+if (MQ.onGannet && MQ.trimmed) reports.push({ href: G + "/qc/multiqc-trimmed/multiqc_report.html", label: "MultiQC report, trimmed reads, run 1" });
 $("report-links").outerHTML = (reports.map((r) => `<li><a href="${r.href}">${r.label}</a></li>`).join("") || "<li>MultiQC reports: pending raw read QC</li>") +
-  (G ? `<li><a href="${G}/">All output files on gannet</a> (available once the first results are pushed)</li>` : "");
+  (G2 ? `<li><a href="${G2}/">All v2 output files on gannet</a></li>` : "");
 
 // KPIs
-const totalGb = S.reduce((a, x) => a + x.gb, 0);
-const depths = S.map((x) => x.depth);
 const doneSteps = DATA.steps.filter((s) => s.status === "done").length;
 const current = DATA.steps.find((s) => s.status === "running") || DATA.steps.find((s) => s.status === "next");
 const open = DATA.findings.filter((f) => f.level === "serious" || f.level === "warning");
 const v2done = S.filter((s) => M2[s.lib] && M2[s.lib].archived);
 const v2depths = v2done.map((s) => M2[s.lib].cpgDepth);
+const hyp = DATA.findings.filter((f) => /^H\d/.test(f.tag));
 const kpis = [
-  { label: "Both runs combined (v2)", value: v2done.length + " / " + S.length, note: v2done.length ? `libraries done · ${Math.min(...v2depths).toFixed(1)}–${Math.max(...v2depths).toFixed(1)}× CpG depth` : "libraries reprocessed" },
-  { label: "Sequence yield, run 1", value: totalGb.toFixed(0) + " Gb", note: `${Math.min(...depths).toFixed(1)}–${Math.max(...depths).toFixed(1)}× raw depth per library` },
-  { label: "Pipeline steps done", value: doneSteps + " / " + DATA.steps.length, note: current ? current.title + (current.status === "running" ? " in progress" : " next") : "" },
+  { label: "Libraries, both runs", value: v2done.length + " / " + S.length, note: v2done.length ? `${Math.min(...v2depths).toFixed(1)}–${Math.max(...v2depths).toFixed(1)}× CpG depth (run 1: ${Math.min(...S.map((s) => s.cpgDepth)).toFixed(1)}–${Math.max(...S.map((s) => s.cpgDepth)).toFixed(1)}×)` : "libraries reprocessed" },
+  { label: "Pre-registered hypotheses", value: hyp.length ? "H1–H5" : "—", note: hyp.map((f) => f.tag.replace(" · ", " ")).join(" · ") },
+  { label: "Steps done", value: doneSteps + " / " + DATA.steps.length, note: current ? current.title + (current.status === "running" ? " in progress" : " next") : "" },
   { label: "Open issues", value: open.length, note: open.filter((f) => f.level === "serious").length + " need action now" }
 ];
 $("kpis").innerHTML = kpis.map((k) =>
@@ -374,20 +358,23 @@ $("findings").innerHTML = DATA.findings.map((f) => `
     ${f.action ? `<p class="action">${f.action}</p>` : ""}
   </article>`).join("");
 
-// Chart: raw depth, single series, grouped
-const max = 6;
+// Chart: v2 CpG depth per library, run 1 depth as a tick
+const max = 8;
 let last = "";
 $("chart").innerHTML = `<div class="hbar">${S.map((s) => {
+    const v = M2[s.lib] || {};
     const head = s.group !== last ? `<span class="grp">Group ${s.group}</span>` : ""; last = s.group;
-    const w = (s.depth / max) * 100;
+    if (v.cpgDepth == null) return `${head}<span class="name">${s.lib}</span><div class="lane"></div>`;
+    const w = (v.cpgDepth / max) * 100, t = s.cpgDepth != null ? (s.cpgDepth / max) * 100 : null;
     return `${head}<span class="name">${s.lib}</span>
     <div class="lane">
       <div class="fill" tabindex="0" style="width:${w}%"
-        data-tip="<b>${s.lib}</b><br>${s.depth.toFixed(1)}× raw depth<br>${s.gb.toFixed(1)} Gb · ${fmt(s.pairs)} read pairs<br>Q30 ${s.q30.toFixed(1)}% · GC ${s.gc.toFixed(1)}%"></div>
-      <span class="val" style="left:${w}%">${s.depth.toFixed(1)}×</span>
+        data-tip="<b>${s.lib}</b><br>${v.cpgDepth.toFixed(2)}× CpG depth, both runs<br>${s.cpgDepth != null ? s.cpgDepth.toFixed(2) + "× run 1 alone<br>" : ""}${v.ge10.toFixed(1)}% of CpGs with 10+ reads"></div>
+      ${t != null ? `<span style="position:absolute;left:${t}%;top:-2px;bottom:-2px;width:2px;background:var(--text-1, #222)" aria-hidden="true"></span>` : ""}
+      <span class="val" style="left:${w}%">${v.cpgDepth.toFixed(1)}×</span>
     </div>`; }).join("")}
   </div>
-  <div class="axis"><span></span><div class="ticks">${[0, 1.5, 3, 4.5, 6].map((t) =>
+  <div class="axis"><span></span><div class="ticks">${[0, 2, 4, 6, 8].map((t) =>
     `<span style="left:${(t / max) * 100}%">${t}×</span>`).join("")}</div></div>`;
 
 const tip = $("tip");
@@ -406,32 +393,9 @@ document.querySelectorAll(".fill").forEach((el) => {
   el.addEventListener("blur", () => (tip.style.opacity = 0));
 });
 
-// Sample table
 const pend = '<span class="pending">Pending</span>';
 const pct = (v, d = 1) => (v != null ? v.toFixed(d) + "%" : pend);
-last = "";
-$("samples").innerHTML = S.map((s) => {
-  const cls = s.group !== last && last ? "grp-start" : ""; last = s.group;
-  return `<tr class="${cls}">
-    <td class="mono">${s.lib}</td>
-    <td class="num">${fmt(s.pairs)}</td>
-    <td class="num">${s.gb.toFixed(1)}</td>
-    <td class="num">${s.depth.toFixed(1)}×</td>
-    <td class="num">${s.q30.toFixed(1)}%</td>
-    <td>${s.rawqc ? (G ? `<a href="${G}/qc/fastqc-raw/${s.lib}_1_fastqc.html">R1</a> · <a href="${G}/qc/fastqc-raw/${s.lib}_2_fastqc.html">R2</a>` : '<span class="okmark">✓</span>') : pend}</td>
-    <td class="num">${s.tailG != null ? s.tailG.toFixed(1) + "%" : pend}</td>
-    <td class="num">${s.adapter != null ? s.adapter.toFixed(1) + "%" : pend}</td>
-    <td class="num">${pct(s.trimKept)}</td>
-    <td class="num">${pct(s.mapping)}</td>
-    <td class="num">${pct(s.dup)}</td>
-    <td class="num">${pct(s.cpg)}</td>
-    <td class="num">${s.chh != null ? (100 - s.chh).toFixed(1) + "%" : pend}</td>
-    <td class="num">${s.cpgDepth != null ? s.cpgDepth.toFixed(1) + "×" : pend}</td>
-    <td class="num">${pct(s.ge5)}</td>
-    <td>${s.archived && G ? FILES.map(([label, path]) => `<a href="${G}/${path(s.lib)}">${label}</a>`).join(" · ") : pend}</td>
-  </tr>`; }).join("");
-
-// Both runs combined (v2)
+// Libraries, both runs combined (v2)
 const FILES_V2 = [
   ["CpG coverage", (l) => `methylation/${l}.CpG.CpG_report.merged_CpG_evidence.cov.gz`],
   ["CpG report", (l) => `methylation/${l}.CpG.CpG_report.txt.gz`],
