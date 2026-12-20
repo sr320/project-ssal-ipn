@@ -235,13 +235,14 @@
 
 <h2>Sample quality</h2>
 <section class="card chart-card">
-  <p class="chart-title">Raw sequencing depth by library</p>
+  <p class="chart-title">Raw sequencing depth by library, run 1</p>
   <p class="chart-sub">Sequenced bases divided by a 3 Gb genome, before trimming, mapping and duplicate removal</p>
   <div id="chart"></div>
   <div class="chart-foot">From the Macrogen raw data statistics (order HN00292532). Gridlines every 1.5×.</div>
 </section>
 
 <div style="height:12px"></div>
+<p class="chart-sub" style="margin:0 0 8px">Run 1 only (HN00292532). The combined data are in the next table.</p>
 <section class="card table-wrap">
   <table>
     <thead>
@@ -251,6 +252,19 @@
       </tr>
     </thead>
     <tbody id="samples"></tbody>
+  </table>
+</section>
+
+<h2>Both runs combined (v2)</h2>
+<p class="chart-sub" style="margin:0 0 8px">Runs HN00292532 and HN00295877 aligned together and deduplicated jointly. Values appear as each library finishes; CpG depth is shown with run 1 alone for comparison. Duplicates are higher than in run 1 because the deeper data resample the same molecules.</p>
+<section class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Library</th><th>Stage</th><th class="num">Pairs kept</th><th class="num">Unique mapping</th><th class="num">Duplicates</th><th class="num">CpG meth.</th><th class="num">Conversion</th><th class="num">CpG depth, run 1 → v2</th><th class="num">CpGs ≥ 5 reads</th><th class="num">CpGs ≥ 10 reads</th><th>Files on gannet</th>
+      </tr>
+    </thead>
+    <tbody id="samples-v2"></tbody>
   </table>
 </section>
 
@@ -276,7 +290,7 @@
 </section>
 
 <footer>
-  <p>Steps and findings are edited in <code>docs/data.js</code>. Per-library pipeline numbers come from <code>docs/metrics.js</code>, written on Hyak by <code>code/06-collect-metrics.sh</code>.</p>
+  <p>Steps and findings are edited in <code>docs/data.js</code>. Per-library pipeline numbers come from <code>docs/metrics.js</code> (run 1) and <code>docs/metrics-v2.js</code> (both runs), written on Hyak by <code>code/06-collect-metrics.sh</code> (with <code>RELEASE=v2</code> for the second).</p>
 </footer>
 </div>
 
@@ -284,10 +298,14 @@
 
 <script src="data.js"></script>
 <script src="metrics.js"></script>
+<script>window.V1 = { M: window.METRICS || {}, G: window.GANNET || "", MQ: window.MULTIQC || {} }; window.METRICS = undefined; window.GANNET = undefined;</script>
+<script src="metrics-v2.js"></script>
 <script>
-const M = window.METRICS || {};
-const G = window.GANNET || "";
-const MQ = window.MULTIQC || {};
+const M = window.V1.M;
+const G = window.V1.G;
+const MQ = window.V1.MQ;
+const M2 = window.METRICS || {};
+const G2 = window.GANNET || "";
 // Per-library files that code/05-extract.sh leaves on gannet.
 const FILES = [
   ["CpG coverage", (l) => `methylation/${l}.CpG.CpG_report.merged_CpG_evidence.cov.gz`],
@@ -320,9 +338,11 @@ const depths = S.map((x) => x.depth);
 const doneSteps = DATA.steps.filter((s) => s.status === "done").length;
 const current = DATA.steps.find((s) => s.status === "running") || DATA.steps.find((s) => s.status === "next");
 const open = DATA.findings.filter((f) => f.level === "serious" || f.level === "warning");
+const v2done = S.filter((s) => M2[s.lib] && M2[s.lib].archived);
+const v2depths = v2done.map((s) => M2[s.lib].cpgDepth);
 const kpis = [
-  { label: "Libraries", value: S.length, note: "3 groups × 6: CTRL, SW-I, FW+SW-I" },
-  { label: "Sequence yield", value: totalGb.toFixed(0) + " Gb", note: `${Math.min(...depths).toFixed(1)}–${Math.max(...depths).toFixed(1)}× raw depth per library` },
+  { label: "Both runs combined (v2)", value: v2done.length + " / " + S.length, note: v2done.length ? `libraries done · ${Math.min(...v2depths).toFixed(1)}–${Math.max(...v2depths).toFixed(1)}× CpG depth` : "libraries reprocessed" },
+  { label: "Sequence yield, run 1", value: totalGb.toFixed(0) + " Gb", note: `${Math.min(...depths).toFixed(1)}–${Math.max(...depths).toFixed(1)}× raw depth per library` },
   { label: "Pipeline steps done", value: doneSteps + " / " + DATA.steps.length, note: current ? current.title + (current.status === "running" ? " in progress" : " next") : "" },
   { label: "Open issues", value: open.length, note: open.filter((f) => f.level === "serious").length + " need action now" }
 ];
@@ -409,6 +429,32 @@ $("samples").innerHTML = S.map((s) => {
     <td class="num">${s.cpgDepth != null ? s.cpgDepth.toFixed(1) + "×" : pend}</td>
     <td class="num">${pct(s.ge5)}</td>
     <td>${s.archived && G ? FILES.map(([label, path]) => `<a href="${G}/${path(s.lib)}">${label}</a>`).join(" · ") : pend}</td>
+  </tr>`; }).join("");
+
+// Both runs combined (v2)
+const FILES_V2 = [
+  ["CpG coverage", (l) => `methylation/${l}.CpG.CpG_report.merged_CpG_evidence.cov.gz`],
+  ["CpG report", (l) => `methylation/${l}.CpG.CpG_report.txt.gz`],
+  ["bedGraph", (l) => `methylation/${l}.deduplicated.bedGraph.gz`],
+  ["BAM", (l) => `dedup/${l}.deduplicated.bam`]
+];
+last = "";
+$("samples-v2").innerHTML = S.map((s) => {
+  const v = M2[s.lib] || {};
+  const cls = s.group !== last && last ? "grp-start" : ""; last = s.group;
+  const stage = v.archived ? '<span class="okmark">Done</span>' : v.dup != null ? "Extracting" : v.trimKept != null ? "Aligning" : pend;
+  return `<tr class="${cls}">
+    <td class="mono">${s.lib}</td>
+    <td>${stage}</td>
+    <td class="num">${pct(v.trimKept)}</td>
+    <td class="num">${v.dup != null ? pct(v.mapping) : pend}</td>
+    <td class="num">${pct(v.dup)}</td>
+    <td class="num">${v.dup != null ? pct(v.cpg) : pend}</td>
+    <td class="num">${v.dup != null && v.chh != null ? (100 - v.chh).toFixed(1) + "%" : pend}</td>
+    <td class="num">${v.cpgDepth != null ? (s.cpgDepth != null ? s.cpgDepth.toFixed(1) + "× → " : "") + v.cpgDepth.toFixed(1) + "×" : pend}</td>
+    <td class="num">${pct(v.ge5)}</td>
+    <td class="num">${pct(v.ge10)}</td>
+    <td>${v.archived && G2 ? FILES_V2.map(([label, path]) => `<a href="${G2}/${path(s.lib)}">${label}</a>`).join(" · ") : pend}</td>
   </tr>`; }).join("");
 </script>
 </body>
