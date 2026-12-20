@@ -281,10 +281,11 @@
 
 <div class="tooltip" id="tip" role="tooltip"></div>
 
-<script src="data.js"></script>
-<script src="metrics.js"></script>
+<!-- Data files change often; GitHub Pages lets browsers cache them for 10
+     minutes, so load them with a fresh query string every time. -->
+<script>{ const t = Date.now(); for (const f of ["data.js", "metrics.js"]) document.write(`<script src="${f}?t=${t}"><\/script>`); }</script>
 <script>window.V1 = { M: window.METRICS || {}, G: window.GANNET || "", MQ: window.MULTIQC || {} }; window.METRICS = undefined; window.GANNET = undefined;</script>
-<script src="metrics-v2.js"></script>
+<script>document.write(`<script src="metrics-v2.js?t=${Date.now()}"><\/script>`);</script>
 <script>
 const M = window.V1.M;
 const G = window.V1.G;
