@@ -4,9 +4,10 @@
    status: done | running | next | planned | blocked
    level:  serious | warning | info | resolved                        */
 const DATA = {
-  updated: "2026-12-20 10:45 PST, exploratory analyses and the v2 reference methylome started",
+  updated: "2026-12-20, v2 results summary written; the pre-registered analysis is complete",
   reports: [
     { href: "run1.html", label: "Run 1 dashboard (archived Dec 1)" },
+    { href: "https://github.com/sr320/project-ssal-ipn/blob/main/reports/literature-alignment.md", label: "How the findings sit against published salmonid work" },
     { href: "https://github.com/sr320/project-ssal-ipn/blob/main/plan/preregistration-v2.md", label: "Pre-registration: v2 re-analysis (frozen Dec 20)" },
     { href: "https://github.com/sr320/project-ssal-ipn/blob/main/plan/integrate-HN00295877.md", label: "Plan: integrating the second sequencing run (HN00295877)" },
     { href: "https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/qc/multiqc-raw-HN00295877/multiqc_report.html", label: "MultiQC report, raw reads, run 2" },
@@ -17,7 +18,8 @@ const DATA = {
     { href: "https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/global/", label: "v2 global methylation (H1)" },
     { href: "https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/dss/", label: "v2 differential methylation runs and permutations" },
     { href: "https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/targets/", label: "v2 antiviral gene set (H4)" },
-    { href: "https://github.com/sr320/project-ssal-ipn/blob/main/reports/results-summary.md", label: "Run 1 results summary (Dec 1)" },
+    { href: "https://github.com/sr320/project-ssal-ipn/blob/main/reports/results-summary.md", label: "Results summary, v2 (Dec 20)" },
+    { href: "https://github.com/sr320/project-ssal-ipn/blob/main/reports/results-summary-run1.md", label: "Run 1 results summary (archived Dec 1)" },
     { href: "https://github.com/sr320/project-ssal-ipn/blob/main/reports/methylome-data-note.md", label: "Draft data note: head kidney methylome (run 1)" },
   ],
   steps: [
@@ -47,12 +49,12 @@ const DATA = {
       detail: "From the covariate counts of Model A. Genotypes and relatedness were not recalled on v2: the run 1 genetic groups and SNP mask are used, as the pre-registration allows." },
     { title: "Sensitivity analyses", status: "done", when: "Dec 20",
       detail: "Pre-registered: with <code>G1_HK5</code> included, without the SNP mask, with duplication rate as a covariate, and Model A with the run 1 overall methylation. A result is robust if its pass/fail outcome is the same in the first three. Window runs have 100 permutations each; gene and promoter runs are compared with the primary permutations. Results in the findings." },
-    { title: "Exploratory: single CpGs, regions, variability, sex", status: "running", when: "Dec 20",
+    { title: "Exploratory: single CpGs, regions, variability, sex", status: "done", when: "Dec 20",
       detail: "Labelled exploratory wherever reported. <b>Single CpGs and regions:</b> <code>19-cpg-tables.sh</code> keeps CpGs with 5+ reads in all 17 libraries (polymorphic CpGs removed); Model A is fitted per CpG and DSS <code>callDMR</code> calls regions (p &lt; 1e-5, 50 bp, 3 CpGs, merged within 100 bp), and the CpG and region counts are compared with 20 label permutations (<code>CALL_DMR=1</code> in <code>09-dss.sh</code>/<code>09b</code>). <b>Variability between fish:</b> <code>15-variability.sh</code>, infected against control and G6 against G2, 500 shuffles within genetic group, as run 1. <b>Sex:</b> the 159 sex-associated windows of Model A against 100 shuffles of sex within genetic group." },
-    { title: "Reference methylome at the new depth", status: "running", when: "Dec 20",
+    { title: "Reference methylome at the new depth", status: "done", when: "Dec 20",
       detail: "<code>14-pool-methylome.sh</code> and <code>17-low-meth-regions.sh</code> on v2: about 3× the pooled depth of the run 1 methylome, for the data note." },
-    { title: "v2 results summary", status: "planned",
-      detail: "<code>reports/results-summary.md</code> for v2, with every pre-registered result next to its run 1 value and its prediction." }
+    { title: "v2 results summary", status: "done", when: "Dec 20",
+      detail: "<a href=\"https://github.com/sr320/project-ssal-ipn/blob/main/reports/results-summary.md\">reports/results-summary.md</a>, with every pre-registered result next to its run 1 value and its prediction, the sensitivity verdicts, the exploratory analyses and the v2 reference methylome. The run 1 summary is archived as <code>results-summary-run1.md</code>. <a href=\"https://github.com/sr320/project-ssal-ipn/blob/main/reports/literature-alignment.md\">How the findings sit against published salmonid work</a> is updated to v2." }
   ],
   findings: [
     { level: "info", tag: "H1 · held",
@@ -75,6 +77,14 @@ const DATA = {
       title: "Genetic group is still by far the largest structured source of variation",
       body: "In Model A, genetic group accounts for 9,390 windows at FDR 0.05, against 174–268 for any treatment contrast and 159 for sex (run 1: 3,351 against 245–316). The two groups of nine fish come from the run 1 genotypes: A has 2, 3 and 4 fish in G1, G2 and G6, B has 4, 3 and 2 (with <code>G1_HK5</code> in B).",
       action: "Genetic group stays in every model. Still to ask the collaborators: are these two families or two strains?" },
+    { level: "info", tag: "Exploratory · nothing beyond chance",
+      title: "Single CpGs, regions, variability and sex: no treatment signal",
+      body: "All exploratory. <b>Single CpGs:</b> Model A at the 8,886,905 CpGs with 5+ reads in all 17 libraries (median 13 reads), against 19 permutations. At FDR 0.05: G2 vs G1 4 (p = 0.85), G6 vs G1 26 (p = 0.25), G6 vs G2 27 (p = 0.20); permutations reach 175 CpGs, so nominal FDR means little at this unit. <b>Regions (<code>callDMR</code>):</b> 0, 2 and 1 against permutation medians of 0 and maxima of 4 to 8 — nothing to report. <b>Variability between fish:</b> excess variance is slightly lower in infected fish (infected minus control p = 0.03; mean excess SD 3.16 points in G1 against 3.02 and 3.03), where run 1 found nothing (p = 0.46); tiny, and opposite to the usual expectation. <b>Sex:</b> 159 windows against a median of 195 from 100 sex shuffles (p = 0.82), no signal, as in run 1. <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/dss/A-cpg5/summary.tsv\">CpG summary</a>, <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/variability/\">variability</a>.",
+      action: "Nothing here changes the reading. The single-CpG permutation spread is the clearest demonstration that window lists at nominal FDR in this data set are chance." },
+    { level: "info", tag: "Reference methylome · v2",
+      title: "At three times the depth: 88% of CpGs at 10+ reads, 84.73% methylated",
+      body: "Pooled over the 17 libraries other than <code>G1_HK5</code>: 43.0 M of about 49 M CpGs have 10 or more reads (39.0 M in run 1), mean depth of covered CpGs 108× (37×), overall 84.73% (84.6%). Of CpGs with 10+ reads, 83% are high, 12% intermediate and 5% unmethylated. Methylation falls to 16% just downstream of protein-coding gene starts and recovers to about 88% in gene bodies; protein-coding promoters have a median of 41% and gene bodies 84%, while tRNA, rRNA and snoRNA promoters are nearly fully methylated. <b>Regions:</b> 29,836 unmethylated regions (median 48 CpGs, 1.6 kb, 73% in promoters) and 51,945 low-methylated regions (median 10 CpGs, 415 bp, mostly distal), at the same level in all three groups. <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/methylome/\">Methylome</a>, <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/methylome/regions/\">regions</a>.",
+      action: "This is the basis of the data note and the part of the project that stands on its own. The draft note still describes the run 1 pooled methylome and needs updating to these values." },
     { level: "info", tag: "Sensitivity · final",
       title: "H1, H2 and H3 come out the same with G1_HK5 included and without the SNP mask; adding duplication rate changes G6 vs G2",
       body: "Windows at FDR 0.05, observed against the permutation median (Model A = H2; Model B, 20+ reads = H3). <b>1. G1_HK5 included</b> (final): Model A, no contrast passes (p 0.27–0.88); Model B, G2 vs G1 3,213 against 163 and G6 vs G1 1,376 against 153.5 (p = 0.01 each), G6 vs G2 78 against 147.5 (p = 0.87). <b>2. No SNP mask</b> (final): Model A, none passes (p 0.17–0.48); Model B, 525 against 161 and 444 against 147.5 (p = 0.01), G6 vs G2 110 against 150 (p = 0.78). <b>3. Duplication rate as a covariate:</b> Model B (final), the control contrasts still pass (499 against 188.5, p = 0.03; 475 against 170, p = 0.01) and G6 vs G2 does not (305 against 179.5, p = 0.10); Model A, G2 vs G1 and G6 vs G1 do not pass (p 0.16 and 0.50) but <b>G6 vs G2 does</b>, 430 against 242 (1 of 100 as high, p = 0.02). <b>4. Run 1 overall methylation in Model A</b>: no contrast passes (p 0.13–0.63). All window runs have 100 permutations; gene and promoter runs are compared with the primary permutations. Tables are in the <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/dss/\">dss folder</a> (<code>*-withHK5</code>, <code>*-nomask*</code>, <code>*-dup</code>, <code>A-snpmask-gm1</code>) and <a href=\"https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/targets-sensitivity/\">targets-sensitivity</a>. <b>H1</b> holds in every version: 0.60 points with polymorphic CpGs masked (p = 0.003), 1.05 with <code>G1_HK5</code> (p = 0.0007), 0.58 with duplication rate (p = 0.047). <b>H4</b>: gene and promoter counts stay near the primary values in versions 1 and 2; the interferon hint is absent in all three versions (p 0.17–0.34) and 3 of 252 set tests are below 0.05. Interferon a3 passes within-list FDR for G6 vs G2 in every version; the IRF2BP1-like and tapasin-related genes pass in versions 1 and 2 but not with duplication rate.",
