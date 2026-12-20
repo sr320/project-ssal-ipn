@@ -25,6 +25,10 @@
 #   DOWNSAMPLE fraction of reads to keep (default 1). Counts are thinned at random
 #              after the MIN_READS filter, so every depth tests the same loci.
 #              DS_SEED (default 1) fixes the thinning, independent of PERMUTE.
+#   CALL_DMR   1 = also call regions with DSS callDMR on each group contrast
+#              (P_DMR default 1e-5, MINLEN 50 bp, MINCG 3, DIS_MERGE 100 bp) and
+#              count them in summary.tsv (column dmrs, also in permutations).
+#              Meant for single-CpG tables (code/19-cpg-tables.sh, TILE=1).
 #   FEATURES   feature table from code/10-features.sh. When set, the loci are
 #              genes or promoters instead of windows: tiles_dir then holds
 #              per-library counts keyed by feature index, results carry the
@@ -34,6 +38,8 @@
 #   <contrast>.windows.tsv.gz   every tested window: group means, difference, stat, p, FDR
 #   <contrast>.sig.tsv          windows with FDR below the threshold
 #   <contrast>.regions.tsv      adjacent significant windows of one direction, merged
+#   <contrast>.dmrs.tsv         with CALL_DMR=1: callDMR regions, with the mean
+#                               group difference over their CpGs
 #   summary.tsv                 counts per contrast and per covariate
 #   run.pdf                     p-value histograms and volcano plots
 # The DSS statistic has no effect size, so the difference reported is that of
@@ -54,6 +60,9 @@ summary_only <- Sys.getenv("SUMMARY_ONLY", "0") == "1"
 permute_var <- Sys.getenv("PERMUTE_VAR", "group")
 features_file <- Sys.getenv("FEATURES", "")
 downsample <- as.numeric(Sys.getenv("DOWNSAMPLE", "1"))
+call_dmr <- Sys.getenv("CALL_DMR", "0") == "1"
+dmr_p <- as.numeric(Sys.getenv("P_DMR", "1e-5")); dmr_minlen <- as.numeric(Sys.getenv("MINLEN", "50"))
+dmr_mincg <- as.numeric(Sys.getenv("MINCG", "3")); dmr_merge <- as.numeric(Sys.getenv("DIS_MERGE", "100"))
 ds_seed <- as.integer(Sys.getenv("DS_SEED", "1"))
 feat <- if (nzchar(features_file)) read.delim(features_file, quote = "", stringsAsFactors = FALSE) else NULL
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -191,9 +200,24 @@ one <- function(name, res, a = NULL, b = NULL) {
     row$sig_higher <- sum(sig$diff > 0); row$sig_lower <- sum(sig$diff < 0)
     row$sig_large <- sum(abs(sig$diff) >= min_diff)
     row$median_abs_diff_sig <- if (nrow(sig)) round(median(abs(sig$diff)), 2) else NA
+    if (call_dmr) {
+      dm <- suppressWarnings(callDMR(res, p.threshold = dmr_p, minlen = dmr_minlen, minCG = dmr_mincg, dis.merge = dmr_merge))
+      if (is.null(dm)) dm <- data.frame()
+      row$dmrs <- nrow(dm)
+      if (nrow(dm)) {                     # mean group difference over each region's CpGs
+        dm$chr <- as.character(dm$chr)
+        md <- numeric(nrow(dm))
+        for (k in seq_len(nrow(dm))) { j <- out$chr == dm$chr[k] & out$start >= dm$start[k] - 1 & out$start <= dm$end[k]
+          md[k] <- mean(out$diff[j], na.rm = TRUE) }
+        dm$mean_diff <- round(md, 2)
+        row$dmrs_higher <- sum(md > 0, na.rm = TRUE); row$dmrs_lower <- sum(md < 0, na.rm = TRUE)
+      } else { row$dmrs_higher <- 0; row$dmrs_lower <- 0 }
+      if (!summary_only) write.table(dm, file.path(out_dir, paste0(name, ".dmrs.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+    }
     plots[[name]] <<- out[, c("diff", "pval", "fdr")]
   } else {
     row$sig_higher <- NA; row$sig_lower <- NA; row$sig_large <- NA; row$median_abs_diff_sig <- NA
+    if (call_dmr) { row$dmrs <- NA; row$dmrs_higher <- NA; row$dmrs_lower <- NA }
     if (!summary_only) write.table(sig[order(sig$fdr), ], file.path(out_dir, paste0(name, ".sig.tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
     plots[[name]] <<- out[, c("pval", "fdr")]
   }

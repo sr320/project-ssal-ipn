@@ -4,7 +4,7 @@
    status: done | running | next | planned | blocked
    level:  serious | warning | info | resolved                        */
 const DATA = {
-  updated: "2026-12-20 10:10 PST, sensitivity analyses final: H1 and H3 robust; H2 not robust to the duplication covariate",
+  updated: "2026-12-20 10:45 PST, exploratory analyses and the v2 reference methylome started",
   reports: [
     { href: "run1.html", label: "Run 1 dashboard (archived Dec 1)" },
     { href: "https://github.com/sr320/project-ssal-ipn/blob/main/plan/preregistration-v2.md", label: "Pre-registration: v2 re-analysis (frozen Dec 20)" },
@@ -47,9 +47,9 @@ const DATA = {
       detail: "From the covariate counts of Model A. Genotypes and relatedness were not recalled on v2: the run 1 genetic groups and SNP mask are used, as the pre-registration allows." },
     { title: "Sensitivity analyses", status: "done", when: "Dec 20",
       detail: "Pre-registered: with <code>G1_HK5</code> included, without the SNP mask, with duplication rate as a covariate, and Model A with the run 1 overall methylation. A result is robust if its pass/fail outcome is the same in the first three. Window runs have 100 permutations each; gene and promoter runs are compared with the primary permutations. Results in the findings." },
-    { title: "Exploratory: single CpGs, regions, variability, sex", status: "planned",
-      detail: "Model A at CpGs with 5+ reads in every library and DSS <code>callDMR</code> (20 permutations); variability between fish; sex-associated windows. Labelled exploratory wherever reported." },
-    { title: "Reference methylome at the new depth", status: "planned",
+    { title: "Exploratory: single CpGs, regions, variability, sex", status: "running", when: "Dec 20",
+      detail: "Labelled exploratory wherever reported. <b>Single CpGs and regions:</b> <code>19-cpg-tables.sh</code> keeps CpGs with 5+ reads in all 17 libraries (polymorphic CpGs removed); Model A is fitted per CpG and DSS <code>callDMR</code> calls regions (p &lt; 1e-5, 50 bp, 3 CpGs, merged within 100 bp), and the CpG and region counts are compared with 20 label permutations (<code>CALL_DMR=1</code> in <code>09-dss.sh</code>/<code>09b</code>). <b>Variability between fish:</b> <code>15-variability.sh</code>, infected against control and G6 against G2, 500 shuffles within genetic group, as run 1. <b>Sex:</b> the 159 sex-associated windows of Model A against 100 shuffles of sex within genetic group." },
+    { title: "Reference methylome at the new depth", status: "running", when: "Dec 20",
       detail: "<code>14-pool-methylome.sh</code> and <code>17-low-meth-regions.sh</code> on v2: about 3× the pooled depth of the run 1 methylome, for the data note." },
     { title: "v2 results summary", status: "planned",
       detail: "<code>reports/results-summary.md</code> for v2, with every pre-registered result next to its run 1 value and its prediction." }

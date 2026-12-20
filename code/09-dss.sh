@@ -59,7 +59,7 @@ RUN=$PREFIX$RUN
 [ -f "$DSS/$RUN/done" ] && { echo "$RUN already done"; exit 0; }
 
 run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="${FORMULA:-group + qc_cluster + sex_sdY}" EXCLUDE="${EXCLUDE:-}" \
-  MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" \
+  MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" CALL_DMR="${CALL_DMR:-0}" \
   Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
 touch "$DSS/$RUN/done"
 to_gannet "dss/$RUN/*.tsv" "dss/$RUN/*.tsv.gz" "dss/$RUN/*.pdf" \
