@@ -25,6 +25,12 @@
 #   DOWNSAMPLE fraction of reads to keep (default 1). Counts are thinned at random
 #              after the MIN_READS filter, so every depth tests the same loci.
 #              DS_SEED (default 1) fixes the thinning, independent of PERMUTE.
+#   GLOBAL_OFFSET  optional numeric sample-sheet column (e.g. global_meth_v2) for
+#              a collinearity-free fixed global-shift adjustment. Each library's
+#              methylated counts X are binomially thinned with probability
+#              min(col) / col[i], keeping total reads N unchanged, so the global
+#              shift is removed without adding a free per-locus slope to FORMULA.
+#              OFFSET_SEED (default 1) fixes the thinning, independent of PERMUTE.
 #   CALL_DMR   1 = also call regions with DSS callDMR on each group contrast
 #              (P_DMR default 1e-5, MINLEN 50 bp, MINCG 3, DIS_MERGE 100 bp) and
 #              count them in summary.tsv (column dmrs, also in permutations).
@@ -40,6 +46,7 @@
 #   <contrast>.regions.tsv      adjacent significant windows of one direction, merged
 #   <contrast>.dmrs.tsv         with CALL_DMR=1: callDMR regions, with the mean
 #                               group difference over their CpGs
+#   design-diagnostics.tsv      VIFs and contrast SE multipliers / variance inflation
 #   summary.tsv                 counts per contrast and per covariate
 #   run.pdf                     p-value histograms and volcano plots
 # The DSS statistic has no effect size, so the difference reported is that of
@@ -60,6 +67,8 @@ summary_only <- Sys.getenv("SUMMARY_ONLY", "0") == "1"
 permute_var <- Sys.getenv("PERMUTE_VAR", "group")
 features_file <- Sys.getenv("FEATURES", "")
 downsample <- as.numeric(Sys.getenv("DOWNSAMPLE", "1"))
+global_offset <- Sys.getenv("GLOBAL_OFFSET", "")
+offset_seed <- as.integer(Sys.getenv("OFFSET_SEED", "1"))
 call_dmr <- Sys.getenv("CALL_DMR", "0") == "1"
 dmr_p <- as.numeric(Sys.getenv("P_DMR", "1e-5")); dmr_minlen <- as.numeric(Sys.getenv("MINLEN", "50"))
 dmr_mincg <- as.numeric(Sys.getenv("MINCG", "3")); dmr_merge <- as.numeric(Sys.getenv("DIS_MERGE", "100"))
@@ -91,6 +100,13 @@ numeric_vars <- intersect(strsplit(Sys.getenv("NUMERIC", "global_meth,global_met
 design <- as.data.frame(lapply(vars, function(v) if (v %in% numeric_vars) ss[[v]] - mean(ss[[v]]) else factor(ss[[v]])))
 names(design) <- vars; rownames(design) <- libs
 if (!"group" %in% vars) stop("the model must contain 'group'")
+if (nzchar(global_offset)) {
+  if (!global_offset %in% names(ss)) stop("GLOBAL_OFFSET column not in sample sheet: ", global_offset)
+  if (!is.numeric(ss[[global_offset]]) || any(!is.finite(ss[[global_offset]])) || any(ss[[global_offset]] <= 0))
+    stop("GLOBAL_OFFSET column must be finite positive numbers: ", global_offset)
+  if (global_offset %in% vars)
+    stop("GLOBAL_OFFSET (", global_offset, ") must not also appear in FORMULA (choose fixed offset or free slope)")
+}
 groups <- levels(design$group)
 kept_labels <- NA
 if (permute > 0) {
@@ -110,6 +126,64 @@ if (permute > 0) {
   message("permutation ", permute, ": ", kept_labels, " of ", length(libs), " libraries keep their real label")
 }
 print(table(design[setdiff(vars, numeric_vars)]))
+
+# ---- design-matrix collinearity diagnostics ---------------------------------
+form <- as.formula(paste("~", rhs))
+mm <- model.matrix(form, design)
+cn_mm <- colnames(mm)
+non_int <- setdiff(seq_len(ncol(mm)), which(cn_mm == "(Intercept)"))
+XtX_inv <- tryCatch(solve(crossprod(mm)), error = function(e) NULL)
+vif_rows <- lapply(non_int, function(k) {
+  if (length(non_int) < 2) {
+    r2_k <- 0
+  } else {
+    others <- mm[, setdiff(non_int, k), drop = FALSE]
+    y_k <- mm[, k]
+    fit_k <- lm.fit(cbind(1, others), y_k)
+    ss_tot <- sum((y_k - mean(y_k))^2)
+    r2_k <- if (ss_tot > 0) 1 - sum(fit_k$residuals^2) / ss_tot else 0
+  }
+  data.frame(type = "vif", term = cn_mm[k], r2 = round(r2_k, 4),
+             vif = if (r2_k < 1) round(1 / (1 - r2_k), 3) else Inf,
+             se_factor = NA_real_, se_factor_no_numeric = NA_real_, var_inflation = NA_real_,
+             stringsAsFactors = FALSE)
+})
+fac_vars <- setdiff(vars, numeric_vars)
+XtX_inv_fac <- if (length(numeric_vars) > 0 && !is.null(XtX_inv)) {
+  mm_fac <- model.matrix(as.formula(paste("~", paste(fac_vars, collapse = " + "))), design)
+  cn_fac <- colnames(mm_fac)
+  tryCatch(solve(crossprod(mm_fac)), error = function(e) NULL)
+} else {
+  cn_fac <- cn_mm
+  XtX_inv
+}
+contrast_pairs <- list()
+for (g in groups[-1]) contrast_pairs[[paste0(g, "_vs_", groups[1])]] <- c(groups[1], g)
+if (length(groups) > 2) for (i in 2:(length(groups) - 1)) for (j in (i + 1):length(groups))
+  contrast_pairs[[paste0(groups[j], "_vs_", groups[i])]] <- c(groups[i], groups[j])
+se_rows <- lapply(names(contrast_pairs), function(nm) {
+  ab <- contrast_pairs[[nm]]; a <- ab[1]; b <- ab[2]
+  make_c <- function(cn_vec) {
+    cv <- rep(0, length(cn_vec))
+    if (b != groups[1]) cv[cn_vec == paste0("group", b)] <- 1
+    if (a != groups[1]) cv[cn_vec == paste0("group", a)] <- -1
+    cv
+  }
+  se_full <- if (!is.null(XtX_inv)) { cv <- make_c(cn_mm); sqrt(drop(t(cv) %*% XtX_inv %*% cv)) } else NA_real_
+  se_fac <- if (!is.null(XtX_inv_fac)) { cv <- make_c(cn_fac); sqrt(drop(t(cv) %*% XtX_inv_fac %*% cv)) } else NA_real_
+  data.frame(type = "contrast_se", term = nm, r2 = NA_real_, vif = NA_real_,
+             se_factor = round(se_full, 4), se_factor_no_numeric = round(se_fac, 4),
+             var_inflation = if (is.finite(se_full) && is.finite(se_fac) && se_fac > 0) round((se_full / se_fac)^2, 3) else NA_real_,
+             stringsAsFactors = FALSE)
+})
+design_diag <- do.call(rbind, c(vif_rows, se_rows))
+if (permute == 0 || !summary_only) {
+  message("Design-matrix collinearity diagnostics:")
+  print(design_diag, row.names = FALSE)
+}
+if (!summary_only) {
+  write.table(design_diag, file.path(out_dir, "design-diagnostics.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+}
 
 # ---- windows ---------------------------------------------------------------
 read_tiles <- function(s) {
@@ -142,13 +216,28 @@ if (downsample < 1) {
   message("downsampled to ", downsample, ": ", nrow(N), " loci kept, median reads per library and locus ", median(N))
 }
 
+if (nzchar(global_offset)) {
+  # Collinearity-free fixed global-shift adjustment: binomially thin each
+  # library's methylated counts X[, j] by min(col) / col[j], leaving N intact.
+  gvals <- ss[[global_offset]]
+  scale_fac <- min(gvals) / gvals
+  set.seed(offset_seed)
+  for (j in seq_along(libs)) {
+    if (scale_fac[j] < 1) X[, j] <- rbinom(nrow(X), X[, j], scale_fac[j])
+  }
+  adj_means <- round(100 * colSums(X) / colSums(N), 3)
+  message("GLOBAL_OFFSET=", global_offset, " (seed ", offset_seed, "): scale factors ",
+          round(min(scale_fac), 5), " to ", round(max(scale_fac), 5),
+          "; adjusted pooled methylation across tested loci: ",
+          min(adj_means), "% to ", max(adj_means), "%")
+}
+
 bs <- makeBSseqData(lapply(libs, function(s) data.frame(chr = ref$chr, pos = ref$start + 1, N = N[, s], X = X[, s])), libs)
 
 # pooled methylation per group, in percent
 gm <- sapply(groups, function(g) 100 * rowSums(X[, design$group == g, drop = FALSE]) / rowSums(N[, design$group == g, drop = FALSE]))
 
 # ---- fit and test -----------------------------------------------------------
-form <- as.formula(paste("~", rhs))
 fit <- DMLfit.multiFactor(bs, design = design, formula = form)
 cn <- colnames(fit$X); message("coefficients: ", paste(cn, collapse = ", "))
 

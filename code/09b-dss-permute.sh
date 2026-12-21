@@ -26,6 +26,8 @@
 #   sbatch --array=0-20 --export="ALL,SET=sex,PERMUTE_VAR=sex_sdY,PERMUTE_STRATA=genetic_group,FORMULA=group + genetic_group + sex_sdY" code/09b-dss-permute.sh
 # Windows with polymorphic CpGs left out (after code/16-snp-mask.sh):
 #   sbatch --array=0-20 --export="ALL,TILE_SUFFIX=-snpmask,SET=snpmask-global-adj,FORMULA=group + qc_cluster + sex_sdY + global_meth" code/09b-dss-permute.sh
+# Collinearity-free fixed global-shift adjustment:
+#   sbatch --array=0-100 --export="ALL,RELEASE=v2,TILE_SUFFIX=-snpmask,SET=B-offset,GLOBAL_OFFSET=global_meth_v2,FORMULA=group + genetic_group + sex_sdY" code/09b-dss-permute.sh
 # Other settings:
 #   sbatch --export=ALL,EXCLUDE=,FORMULA=group,SET=group-only code/09b-dss-permute.sh
 # Each task rebuilds dss/perm-<SET>/permutations.tsv from the finished
@@ -52,7 +54,9 @@ mkdir -p "$DSS/perm-$SET" logs
 
 if [ ! -f "$DSS/$RUN/done" ]; then
   run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="$FORMULA" EXCLUDE="$EXCLUDE" PERMUTE="$n" SUMMARY_ONLY=1 \
-    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" CALL_DMR="${CALL_DMR:-0}" DOWNSAMPLE="${DOWNSAMPLE:-1}" PERMUTE_VAR="${PERMUTE_VAR:-group}" PERMUTE_STRATA="${PERMUTE_STRATA:-}" \
+    MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" CALL_DMR="${CALL_DMR:-0}" DOWNSAMPLE="${DOWNSAMPLE:-1}" \
+    GLOBAL_OFFSET="${GLOBAL_OFFSET:-}" OFFSET_SEED="${OFFSET_SEED:-1}" \
+    PERMUTE_VAR="${PERMUTE_VAR:-group}" PERMUTE_STRATA="${PERMUTE_STRATA:-}" \
     Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
   touch "$DSS/$RUN/done"
 fi

@@ -88,9 +88,14 @@ run. Its depth, mapping and conversion are ordinary. It is left out of every
 primary analysis, as in run 1, and included in one sensitivity analysis.
 
 **Duplication differs by group.** G2 libraries duplicate at 16.3–24.4% (mean
-21%) against about 17% in G1 and G6. This lowers depth but should not bias
-methylation; it is one of the pre-registered sensitivity checks, and section
-*Sensitivity analyses* below is where it matters.
+21.1%) against 17.1% in G1 (without `G1_HK5`) and 16.7% in G6. Higher
+duplication lowers unique depth and, in WGBS, can accompany lower DNA input or
+greater fragmentation, where preferential loss of unmethylated fragments can
+slightly raise apparent CpG methylation. Here `dup_v2` correlates weakly with
+`global_meth_v2` (r = +0.31, p = 0.22), and unique mapping efficiency correlates
+negatively (r = −0.52, p = 0.032). Duplication is one of the pre-registered
+sensitivity checks, and both mapping and duplication are checked post-hoc
+under H1 and *Sensitivity analyses* below.
 
 ## H1: the global shift held
 
@@ -118,13 +123,42 @@ Mean CpG methylation, without `G1_HK5`:
 - **Not blind:** per-library methylation values were visible before the
   pre-registration was frozen, which the pre-registration records. The formal
   test was fixed in advance; the result was not a surprise.
+- **Post-hoc H1 checks** (`code/20-posthoc-diagnostics.R`, exact
+  post-extraction `CHG+CHH` `noncpg_v2` in `data/samples.tsv`, and
+  `genetic_group` in place of `qc_cluster` for n = 18; recorded under
+  *Deviations* in the pre-registration):
+  - **Stratified permutations** (within `genetic_group × sex_sdY`, 20,000
+    draws): without `G1_HK5`, **p = 0.0074** (unstratified p = 0.0026 in the
+    same script; pre-registered run 0.003); all 18, **p = 0.0025**.
+  - **Post-extraction non-CpG and `genetic_group`:** without `G1_HK5`, the
+    primary OLS model gives **+0.557 points** (p = 0.046, df = 11), with
+    non-CpG slope −0.569 (p = 0.72). All 18 gives **+1.280** (p = 0.0098,
+    df = 12). Note that pre-registered `chh` was rounded to 0.1 points and
+    pre-extraction, leaving little variance for regression; post-extraction
+    `noncpg_v2` varies from 0.7600% to 1.0747% (group means without `G1_HK5`:
+    G1 0.9028%, G2 0.8575%, G6 0.8186%; overall r = −0.41, p = 0.11, but
+    r = +0.85 within G2). The lack of shift in unmethylated `<20%` windows
+    (6.07% vs 6.06%) remains the stronger evidence against conversion failure.
+  - **Mapping rate and duplication sensitivity (n = 17):** unique mapping
+    efficiency correlates negatively with `global_meth_v2` overall
+    (**r = −0.521**, p = 0.032) and **within every group** (G1 −0.250,
+    G2 −0.724, G6 −0.606), with group means slightly lower in infected fish
+    (G1 72.22%, G2 71.87%, G6 71.22%). Adding `mapping` to the full OLS model
+    reduces the estimate to **+0.467** (p = 0.091, df = 10; mapping slope
+    −0.134, p = 0.23), though a parsimonious `infected + mapping` model keeps
+    **+0.502** (p = 0.0098, df = 14; mapping slope −0.143, p = 0.089). Adding
+    `dup_v2` gives **+0.536** (p = 0.074, df = 10; duplication slope +0.011,
+    p = 0.78). Adding both gives **+0.460** (p = 0.123, df = 9). With all 18
+    libraries, `infected` stays significant in every sensitivity model
+    (+1.004 to +1.283, p = 0.0098–0.033).
 
-**Reading, unchanged from run 1.** A shift this even fits a change in cell
-composition of head kidney after infection, or a difference in how control and
-infected fish were sampled or processed. Separating them needs cell-type
-reference methylomes, sorted cells, or the collaborators' records of sampling
-and extraction batches. This is the single most valuable missing piece of
-information in the project.
+**Reading, unchanged from run 1 — with an added technical caveat.** A shift
+this even fits a change in cell composition of head kidney after infection, a
+difference in how control and infected fish were sampled or processed, or a
+subtle library/DNA-quality gradient tracking mapping rate. Separating them
+needs cell-type reference methylomes, sorted cells, insert-size and DNA-input
+checks, or the collaborators' records of sampling and extraction batches. This
+is the single most valuable missing piece of information in the project.
 
 ## H2: no locus-level signal beyond the shift
 
@@ -148,7 +182,33 @@ window lists are chance-level and no candidate loci are reported from them.
 The pre-registration deliberately made no prediction for H2: run 1 gave no
 basis for one, because the depth check that suggested more signal at depth used
 Model B. The answer is that three times the depth does not produce
-locus-specific treatment signal once the genome-wide shift is accounted for.
+locus-specific treatment signal once the genome-wide shift is accounted for in
+Model A.
+
+**Collinearity and power caveat (post-hoc, `code/20-posthoc-diagnostics.R`).**
+Model A has the same collinearity structure flagged for duplication rate in
+*Sensitivity analyses* below: across the 17 included fish,
+`group + genetic_group + sex_sdY` explains **R² = 0.482** of `global_meth_v2`
+(R² = 0.451 from `group` alone). Fitting `global_meth_v2` as an unconstrained
+free slope inflates estimator variance (SE²) relative to Model B by **1.75× for
+G2 vs G1** and **1.68× for G6 vs G1** (VIFs 2.89 and 2.64 vs 1.65 and 1.57),
+effectively reducing sample size by ~40–43% on 11 residual df, while leaving
+G6 vs G2 untouched (1.00×). In permutations, `group` is shuffled while
+`global_meth_v2` stays fixed, so null permutations lack the collinearity present
+in the observed data; and a free per-locus slope can absorb genuine
+locus-specific infected-vs-control differences. Meanwhile, in Model B (no
+`global_meth_v2`), large-effect windows (`|diff| ≥ 10` points) also exceed
+chance — at 20+ reads, **177 vs median 63** (p = 0.020) for G2 vs G1 and
+**160 vs 62** (p = 0.010) for G6 vs G1 (G6 vs G2: 50 vs 62, p = 0.752),
+strongly skewed positive (159 pos / 39 neg and 134 pos / 52 neg at 10+ reads).
+A uniform +0.60-point shift should not create many true 10-point shifts on its
+own, though Model B can still amplify small positive differences at noisy
+windows (where `meth_G1` medians are ~75–76% and lower-bound sampling variance
+is largest). To separate tail-amplification from real locus-specific effects
+without losing ~40% effective power, `code/09-dss.R` now supports a
+collinearity-free fixed-offset mode (`GLOBAL_OFFSET=global_meth_v2`, thinning
+methylated reads by `min(col) / col[i]` with `N` unchanged) as a recommended
+Hyak follow-up.
 
 ## H3: more depth, more windows — but they are the shift
 
@@ -233,11 +293,17 @@ windows against a median of 242, 1 of 100 shuffles as high, p = 0.02. This is
 the only version in which any contrast passes H2.
 
 It is very unlikely to be biology. Duplication rate is much higher in G2, and
-group, genetic group and sex together explain 52% of its variance, so putting
-it in the model partly removes the G2 label. The G6 vs G2 windows from that
-model are reported as a sensitivity result, not as a finding. **Duplication
-rate and the G2 label cannot be separated in this design**, which is a design
-limitation worth stating in any write-up.
+group, genetic group and sex together explain **52.2%** of its variance
+(`R² = 0.522`; adding `dup_v2` to Model A raises the G2 VIF to 3.68 and
+inflates contrast variance to 2.23×, 1.70× and 1.85× vs Model B), so putting
+it in the model partly removes the G2 label. The exact same collinearity
+mechanism operates in reverse for `global_meth_v2` in Model A (R² = 0.482;
+1.75× and 1.68× variance inflation for G2 vs G1 and G6 vs G1), which is why
+the H2 caveat above recommends the fixed-offset `GLOBAL_OFFSET` check. The
+G6 vs G2 windows from the duplication model are reported as a sensitivity
+result, not as a finding. **Duplication rate and the G2 label cannot be
+separated in this design**, which is a design limitation worth stating in any
+write-up.
 
 Versions 1, 2 and 4 change nothing: with `G1_HK5` included, no contrast passes
 Model A (p 0.27–0.88); without the SNP mask, none passes (p 0.17–0.48); with
@@ -295,11 +361,15 @@ that stands on its own regardless of how the infection question resolves.
 
 ## What these data cannot show
 
-- **Differentially methylated loci.** Not at this depth, and the depth curve
-  says more of the same sequencing will not change that: what grows with depth
-  is the global shift.
-- **Why the shift exists.** Cell composition against methylation within cells
-  cannot be separated here.
+- **Moderate or cell-subset-diluted differentially methylated loci.** With only
+  5 control fish (after excluding `G1_HK5`), empty `genetic_group × sex_sdY`
+  cells (0 G2 males in group A, 0 G6 males in group B), and Model A's
+  1.68–1.75× collinearity variance inflation for the control contrasts, these
+  data rule out large, uniform locus effects across all fish but are
+  underpowered for moderate or cell-type-restricted differences.
+- **Why the shift exists.** Cell composition, handling/batch, and subtle
+  library/DNA-quality differences (tracking the r = −0.52 mapping-rate
+  correlation) cannot be separated here.
 - **G2-specific effects independent of library duplication.** The two are
   confounded.
 - **The virus itself.** IPNV is an RNA virus; these are DNA libraries.
@@ -307,12 +377,22 @@ that stands on its own regardless of how the infection question resolves.
 ## Decisions and open questions
 
 1. **Sequencing deeper again is not supported.** The run 1 depth curve was
-   used to argue for more sequencing, and it predicted correctly — but H2 shows
-   what the extra windows are. More of the same libraries buys more confidence
-   in a shift that is already significant.
-2. **Questions for the collaborators**, in order of what they would change:
+   used to argue for more sequencing, and it predicted correctly — and H2
+   shows most of the extra windows disappear once the shift is modelled. More
+   of the same libraries buys more confidence in a shift that is already
+   significant, not more biological replicates.
+2. **Low-cost computational follow-ups on the existing data:**
+   - Run the collinearity-free fixed-offset window test
+     (`GLOBAL_OFFSET=global_meth_v2`, `code/09-dss.sh` and `09b-dss-permute.sh`)
+     to verify whether H2 stays null and whether the Model B `|diff| ≥ 10`
+     excess disappears without free-slope variance inflation.
+   - Compare insert-size / fragment-length distributions across G1, G2 and G6
+     from the deduplicated BAMs to check whether fragmentation differences
+     explain the mapping-rate correlation (r = −0.52) and G2 duplication.
+3. **Questions for the collaborators**, in order of what they would change:
    - Were control and infected fish sampled, extracted or prepared in separate
-     batches? **This decides how H1 is read, and H1 is the headline result.**
+     batches, and did DNA yield/integrity or input mass differ by group?
+     **This decides how H1 is read, and H1 is the headline result.**
    - Are the two genetic groups families or strains?
    - Do RNA-seq or qPCR data exist for the same fish? Expression would give the
      cell-composition explanation a direct test.

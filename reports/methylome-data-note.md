@@ -239,8 +239,13 @@ or a similar archive with a persistent identifier.*
   read quality is uniform within and between runs.
 - **Duplication:** higher in the combined data than in either run alone, as
   expected when the same libraries are sequenced twice, and higher in the G2
-  libraries (mean 21%) than in G1 and G6 (about 17%). This lowers depth; it
-  does not bias methylation.
+  libraries (mean 21.1%) than in G1 (17.1% without `G1_HK5`) and G6 (16.7%).
+  Higher duplication lowers unique depth and, in WGBS, can accompany lower DNA
+  input or greater fragmentation that may subtly bias CpG methylation upward.
+  Here duplication correlates weakly with overall methylation (r = +0.31,
+  p = 0.22) and has no independent slope once group, genetic group, sex, depth
+  and conversion are in the model (slope +0.011, p = 0.78), though G2's
+  duplication cannot be separated from the G2 group label.
 
 ### Pooled coverage and methylation
 

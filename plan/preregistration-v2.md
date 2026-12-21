@@ -229,4 +229,35 @@ rule is the same in sensitivity analyses 1–3.
 
 ## Deviations
 
-None yet.
+1. **2026-12-20 — Model A collinearity diagnosis and fixed-offset option (post-hoc).**
+   The frozen Model A (`group + genetic_group + sex_sdY + global_meth_v2`) was
+   run and reported as pre-registered. Post-hoc design-matrix diagnostics
+   (`code/20-posthoc-diagnostics.R`, n = 17 without `G1_HK5`) showed that
+   `group + genetic_group + sex_sdY` explains R² = 0.482 of `global_meth_v2`
+   (R² = 0.451 from `group` alone), inflating estimator variance (SE²)
+   relative to Model B by **1.75× for G2 vs G1** and **1.68× for G6 vs G1**
+   (VIFs 2.89 and 2.64 vs 1.65 and 1.57; **1.00×** for G6 vs G2). Because
+   `group` is shuffled while `global_meth_v2` is held fixed in permutations,
+   the observed data carry collinearity that null permutations lack, and a
+   free per-locus slope can absorb real infected-vs-control differences.
+   `code/09-dss.R` (plus `09-dss.sh` and `09b-dss-permute.sh`) was extended
+   with design-matrix VIF/SE diagnostics and an optional collinearity-free
+   fixed-offset mode (`GLOBAL_OFFSET=global_meth_v2`), which binomially thins
+   methylated counts by `min(col) / col[i]` with `N` unchanged and without
+   putting `global_meth_v2` into `FORMULA`. The pre-registered Model A verdict
+   is unchanged; `GLOBAL_OFFSET` is recorded as a post-hoc follow-up option
+   to run on Hyak.
+2. **2026-12-20 — H1 post-hoc checks (post-extraction non-CpG, `genetic_group`,
+   stratified permutations, and mapping/duplication sensitivity).**
+   The frozen H1 test was run and reported as pre-registered (which used
+   rounded pre-extraction `chh` from `docs/metrics-v2.js`, `qc_cluster`, and
+   unstratified permutations). Post-hoc checks in `code/11-global-methylation.R`
+   (updated for future runs) and `code/20-posthoc-diagnostics.R` (run locally
+   using exact post-extraction `CHG+CHH` values saved as `noncpg_v2` in
+   `data/samples.tsv`) additionally check: (a) stratified permutations within
+   `genetic_group × sex_sdY`, (b) `genetic_group` in place of `qc_cluster` for
+   the n = 18 model, (c) post-extraction `noncpg_v2` in place of rounded
+   pre-extraction `chh`, and (d) correlations and OLS sensitivity models with
+   unique mapping rate and duplication rate (`dup_v2`). These checks are
+   labelled post-hoc alongside the pre-registered H1 numbers in
+   `reports/results-summary.md`.

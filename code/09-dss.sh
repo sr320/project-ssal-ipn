@@ -28,6 +28,9 @@
 #
 # A single custom run:
 #   sbatch --array=1 --export=ALL,RUN=mytest,FORMULA="group + sex_sdY",EXCLUDE=G6_HK3 code/09-dss.sh
+# Collinearity-free fixed global-shift adjustment (recommended alternative to
+# putting global_meth_v2 as a free slope in FORMULA):
+#   sbatch --array=1 --export="ALL,RELEASE=v2,TILE_SUFFIX=-snpmask,RUN=B-offset,EXCLUDE=G1_HK5,GLOBAL_OFFSET=global_meth_v2,FORMULA=group + genetic_group + sex_sdY" code/09-dss.sh
 # Windows with polymorphic CpGs left out (code/16-snp-mask.sh): add
 # TILE_SUFFIX=-snpmask; see that script for the full command.
 # Results go to gannet under output/dss/<run>/.
@@ -60,6 +63,7 @@ RUN=$PREFIX$RUN
 
 run env R_LIBS_USER="$CORE/tools/Rlib" FORMULA="${FORMULA:-group + qc_cluster + sex_sdY}" EXCLUDE="${EXCLUDE:-}" \
   MIN_READS="${MIN_READS:-10}" MIN_CPGS="${MIN_CPGS:-3}" FEATURES="$FEATURES" CALL_DMR="${CALL_DMR:-0}" \
+  GLOBAL_OFFSET="${GLOBAL_OFFSET:-}" OFFSET_SEED="${OFFSET_SEED:-1}" \
   Rscript code/09-dss.R "$SAMPLES" "$TILES" "$DSS" "$TILE" "$RUN" || exit 1
 touch "$DSS/$RUN/done"
 to_gannet "dss/$RUN/*.tsv" "dss/$RUN/*.tsv.gz" "dss/$RUN/*.pdf" \

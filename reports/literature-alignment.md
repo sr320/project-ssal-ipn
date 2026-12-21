@@ -10,11 +10,15 @@ in the published salmonid literature, and one does not. The pooled head kidney
 methylome (84.7%) sits at the upper edge of published salmonid values but is not
 anomalous. The null locus-level result was what the depth literature predicted at
 1.7-2.4x per CpG, when it could still be read as "underpowered" rather than
-"contradicted"; with the second sequencing run that reading no longer holds. At
-5.3-6.6x per CpG, inside the range where published sensitivity curves rise, the
-null persists at windows, genes, promoters and single CpGs, so the project's
-result now reads as a genuine absence of locus-level effects of the size the
-published salmonid infection studies report.
+"contradicted"; with the second sequencing run that reading no longer holds. At 5.3-6.6x per CpG, inside the range where published sensitivity curves rise, the
+null persists at windows, genes, promoters and single CpGs under Model A, which
+argues against large, widespread, fish-consistent locus effects of the 20–35%
+magnitude reported by the published salmonid bacterial-challenge studies across
+bulk tissue. However, with only 5 control fish (after excluding `G1_HK5`),
+unbalanced genetic and sex strata (with empty cells), and Model A's 1.68–1.75×
+collinearity variance inflation for the control contrasts, these data remain
+underpowered for moderate or cell-subset-diluted effects rather than ruling out
+locus-level regulation altogether.
 The dominance of genetic background over treatment is consistent with trout work
 on sources of methylation variation, though no salmonid infection study has
 modelled it the way this project does. The uniform 0.6-point global rise in
@@ -118,19 +122,25 @@ thresholds and shallow replication, which the uncalibrated-FDR analysis here giv
 reason to suspect, or IPNV at 14 days produces a genuinely weaker signal than
 bacterial challenge at 3-15 days.
 
-**The v2 data settle this, and not in the direction the depth literature
-suggested.** At 5.3-6.6x per CpG the project now sits inside the range where
-Ziller's sensitivity curve rises, and the depth-thinning prediction held exactly:
-the excess of windows over chance grew from 4 or fewer at half run 1 depth, to
-about 30 at run 1 depth, to 404 and 242 at full v2 depth. But every one of those
-windows belongs to the global shift. Once each library's overall methylation is
-in the model, no contrast beats its permutation distribution, at windows, at
-genes, at promoters, or at single CpGs with a median of 13 reads. So the reading
-is the second one: whatever IPNV does to head kidney methylation at 14 days, it
-is not a set of loci with differences of the size the bacterial studies report.
-A design matched to those studies — more fish, not more reads per fish — is what
-the Ziller analysis would recommend from here, and the sensitivity curve says
-replicates buy more than depth in any case.
+**The v2 data refine this, and point to replication and effect-size limits
+rather than depth alone.** At 5.3-6.6x per CpG the project now sits inside the
+range where Ziller's sensitivity curve rises, and the depth-thinning prediction
+held exactly: the excess of windows over chance in Model B grew from 4 or fewer
+at half run 1 depth, to about 30 at run 1 depth, to 404 and 242 at full v2
+depth. Once each library's overall methylation is put in Model A, no contrast
+beats its permutation distribution, at windows, at genes, at promoters, or at
+single CpGs with a median of 13 reads. This argues against widespread,
+consistent locus effects of the 20–35% size reported in the bacterial studies
+(especially alongside the uncalibrated-FDR caveat above). At the same time,
+with only 5 control fish after excluding `G1_HK5`, empty `genetic_group × sex`
+strata (0 G2 males in group A, 0 G6 males in group B), and Model A's 1.68–1.75×
+collinearity variance inflation for the control contrasts, the study cannot rule
+out moderate or cell-type-restricted differences — and the Model B `|diff| ≥ 10`
+excess (177 vs 63, p = 0.02; 160 vs 62, p = 0.01) still warrants the
+collinearity-free fixed-offset check added to `code/09-dss.R`. A design matched
+to those studies — more fish, not more reads per fish — is what the Ziller
+analysis would recommend from here, and the sensitivity curve says replicates
+buy more than depth in any case.
 
 ## Findings without published counterparts
 

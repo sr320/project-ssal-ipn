@@ -43,6 +43,13 @@ out=$REPO/docs/metrics${RELEASE:+-$RELEASE}.js
       v=$(grep -m1 "duplicated alignments removed" "$DEDUP/$s.deduplication_report.txt" 2>/dev/null | grep -oE '[0-9.]+%' | tr -d '%'); [ -n "$v" ] && f="$f dup: $v,"
     fi
     [ -f "$METH/$s.done" ] && f="$f extracted: true,"
+    if [ -f "$METH/$s.deduplicated_splitting_report.txt" ]; then
+      v=$(awk -F'\t' '
+        /Total methylated C'\''s in CH[GH] context/ { m += $2 }
+        /Total C to T conversions in CH[GH] context/ { u += $2 }
+        END { if (m + u > 0) printf "%.4f", 100 * m / (m + u) }' "$METH/$s.deduplicated_splitting_report.txt")
+      [ -n "$v" ] && f="$f nonCpG: $v,"
+    fi
     [ -f "$METH/$s.coverage.tsv" ] && f="$f $(awk -F'\t' 'NR==2{printf "cpgDepth: %s, ge1: %s, ge5: %s, ge10: %s,", $3, $4, $6, $7}' "$METH/$s.coverage.tsv")"
     [ -f "$METH/$s.archived" ] && f="$f archived: true,"
     echo "  \"$s\": {$f },"
