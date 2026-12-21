@@ -42,7 +42,9 @@ stage?** Specifically —
 - Were DNA extractions and library preparations done in group order or in
   mixed batches, and did DNA yield, integrity (fragmentation) or input mass
   differ across groups? (G2 libraries show higher PCR duplication — ~21% vs
-  ~17% in G1 and G6 — and mapping rate tracks overall methylation slightly.)
+  ~17% in G1 and G6 — and mapping rate tracks overall methylation slightly.
+  Fragment lengths in the sequenced libraries do not differ by group, so we
+  have ruled out fragmentation, but not input mass or extraction batch.)
   If you have the extraction dates, QC metrics or plate layouts, those would
   settle it directly.
 

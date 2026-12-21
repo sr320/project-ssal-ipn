@@ -261,3 +261,23 @@ rule is the same in sensitivity analyses 1–3.
    unique mapping rate and duplication rate (`dup_v2`). These checks are
    labelled post-hoc alongside the pre-registered H1 numbers in
    `reports/results-summary.md`.
+3. **2026-12-21 — Fixed-offset window test and fragment-length check (post-hoc).**
+   Both follow-ups named in deviations 1 and 2 were run on Hyak; neither
+   changes a pre-registered verdict.
+   (a) Fixed offset: Model B's formula (`group + genetic_group + sex_sdY`,
+   without `G1_HK5`, SNP-masked, 20+ reads, 1.88 M windows) with
+   `GLOBAL_OFFSET=global_meth_v2` (thinning seed 1; scale factors 0.981–1),
+   100 label permutations stratified as for Model B (`B-offset-min20`). Large
+   windows (`|diff| ≥ 10`) against the permutation median: G2 vs G1 81 vs 51
+   (p = 0.099), G6 vs G1 89 vs 46.5 (p = 0.030), G6 vs G2 48 vs 50 (p = 0.55),
+   against 177, 160 and 50 in Model B; FDR-0.05 windows 159, 157 and 72
+   (p = 0.12, 0.040, 0.75). The positive skew of Model B (477/79 and 301/75
+   higher/lower) is gone (80/79 and 65/92). The Model B excess is read as the
+   global shift amplified at noisy windows; the G6 vs G1 remainder is an
+   exploratory hint, not a finding.
+   (b) Fragment length (`code/21-insert-size.sh`, `code/21-insert-size.R`):
+   |TLEN| of read 1 in every proper primary pair of each deduplicated BAM.
+   Median fragment length does not differ by group (G1 293, G2 283, G6
+   281 bp; ANOVA p = 0.19) and does not correlate with `global_meth_v2`,
+   mapping rate or `dup_v2`; G6 has slightly more fragments < 150 bp
+   (p = 0.03). Fragmentation is not the technical explanation for H1.

@@ -245,7 +245,10 @@ or a similar archive with a persistent identifier.*
   Here duplication correlates weakly with overall methylation (r = +0.31,
   p = 0.22) and has no independent slope once group, genetic group, sex, depth
   and conversion are in the model (slope +0.011, p = 0.78), though G2's
-  duplication cannot be separated from the G2 group label.
+  duplication cannot be separated from the G2 group label. Fragment length,
+  measured from every read pair, does not differ by group in median (G1 293,
+  G2 283, G6 281 bp) and is unrelated to duplication, mapping rate or overall
+  methylation.
 
 ### Pooled coverage and methylation
 

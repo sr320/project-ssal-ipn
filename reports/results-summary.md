@@ -1,7 +1,7 @@
 # Head kidney methylation after IPNV infection: results summary (v2, both runs)
 
 Atlantic salmon, whole-genome bisulfite sequencing, 18 fish, both sequencing
-runs combined. Status as of 2026-12-20. Details, figures and every table: the
+runs combined. Status as of 2026-12-21. Details, figures and every table: the
 [dashboard](https://sr320.github.io/project-ssal-ipn/).
 
 Every confirmatory result below was fixed in advance in
@@ -27,11 +27,15 @@ the run 1 questions asked again with about three times the depth.
    effect** once each library's overall methylation is in the model. No
    contrast beats its permutation distribution. The pre-registration made no
    prediction here; this was the open question the deeper data were for, and
-   the answer is negative.
+   the answer is negative. A post-hoc check that removes the shift as a fixed
+   offset (avoiding Model A's loss of power) agrees: the large-effect windows
+   Model B finds in excess shrink to near chance and lose their skew toward
+   higher methylation in infected fish.
 3. **Without the shift in the model, both infected groups differ from control
    far beyond chance, and G6 vs G2 does not** — exactly as predicted, and with
    each excess well above its run 1 value. Read with the first two findings,
    this is the uniform shift seen window by window, not a set of specific loci.
+   DNA fragment length does not explain the shift (post-hoc, below).
 4. **Genetic background is still the largest structured source of variation**,
    by a wider margin than in run 1: 9,390 windows against 174–268 for any
    treatment contrast.
@@ -151,13 +155,34 @@ Mean CpG methylation, without `G1_HK5`:
     p = 0.78). Adding both gives **+0.460** (p = 0.123, df = 9). With all 18
     libraries, `infected` stays significant in every sensitivity model
     (+1.004 to +1.283, p = 0.0098–0.033).
+  - **Fragment length (insert size), post-hoc** (`code/21-insert-size.sh`,
+    every read pair of each deduplicated BAM, 64–86 M fragments per
+    library): median fragment length is 293, 283 and 281 bp in G1, G2 and G6
+    (ANOVA p = 0.19; without `G1_HK5` p = 0.27) and is unrelated to overall
+    methylation (Spearman ρ = −0.14, p = 0.58; without `G1_HK5` −0.02). G6
+    carries slightly more short fragments (< 150 bp: 4.7%, 5.0% and 6.2%;
+    ANOVA p = 0.03, Kruskal–Wallis p = 0.018), but G2 — where the shift is
+    as large — matches G1, and infected vs control is not significant
+    (p = 0.09). Fragment length is also unrelated to unique mapping rate
+    (r = −0.05 for the median, −0.09 for the short fraction) and to
+    duplication (r = −0.05 and −0.36, p ≥ 0.13), so it does not explain the
+    mapping-rate correlation or G2's higher duplication. Adding it to a
+    simple `infected` model leaves the shift unchanged (+0.60, p = 0.007 with
+    the short fraction; +0.69, p = 0.002 with the median; n = 17, OLS).
+    `G1_HK5` has ordinary fragment lengths (median 295 bp), so its low
+    methylation is not a fragmentation artefact. Two libraries have longer
+    fragments, one control and one infected (`G1_HK4` 321 bp, `G2_HK6`
+    306 bp). [Per-library table](https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/insert-size/summary.tsv),
+    [tests](https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/insert-size/tests.tsv),
+    [figure](https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/insert-size/insert-size.png).
 
 **Reading, unchanged from run 1 — with an added technical caveat.** A shift
 this even fits a change in cell composition of head kidney after infection, a
 difference in how control and infected fish were sampled or processed, or a
-subtle library/DNA-quality gradient tracking mapping rate. Separating them
-needs cell-type reference methylomes, sorted cells, insert-size and DNA-input
-checks, or the collaborators' records of sampling and extraction batches. This
+subtle library/DNA-quality gradient tracking mapping rate. Fragment length has
+now been checked and is not that gradient. Separating the rest needs cell-type
+reference methylomes, sorted cells, DNA-input and integrity records, or the
+collaborators' records of sampling and extraction batches. This
 is the single most valuable missing piece of information in the project.
 
 ## H2: no locus-level signal beyond the shift
@@ -204,11 +229,36 @@ strongly skewed positive (159 pos / 39 neg and 134 pos / 52 neg at 10+ reads).
 A uniform +0.60-point shift should not create many true 10-point shifts on its
 own, though Model B can still amplify small positive differences at noisy
 windows (where `meth_G1` medians are ~75–76% and lower-bound sampling variance
-is largest). To separate tail-amplification from real locus-specific effects
-without losing ~40% effective power, `code/09-dss.R` now supports a
-collinearity-free fixed-offset mode (`GLOBAL_OFFSET=global_meth_v2`, thinning
-methylated reads by `min(col) / col[i]` with `N` unchanged) as a recommended
-Hyak follow-up.
+is largest).
+
+**Fixed-offset check (post-hoc, run 2026-12-21).** To separate
+tail-amplification from real locus-specific effects without Model A's loss of
+power, the shift was removed as a fixed offset rather than a free slope:
+each library's methylated reads were thinned by `min(col) / col[i]` of
+`global_meth_v2` (scale factors 0.981–1, so at most 2% of methylated reads,
+total reads unchanged; `GLOBAL_OFFSET=global_meth_v2`, one thinning seed),
+then the Model B formula was fitted on the same 1.88 M windows with 20+ reads,
+without `G1_HK5`, against 100 label permutations.
+
+| Contrast | Windows at FDR 0.05: Model B → offset (perm. median, p) | `\|diff\| ≥ 10`: Model B → offset (perm. median, p) | Higher / lower in first group, Model B → offset |
+|---|---|---|---|
+| G2 vs G1 | 556 (151.5, 0.010) → **159** (104, 0.12) | 177 (63, 0.020) → **81** (51, 0.099) | 477 / 79 → 80 / 79 |
+| G6 vs G1 | 376 (134, 0.010) → **157** (87, 0.040) | 160 (62, 0.010) → **89** (46.5, 0.030) | 301 / 75 → 65 / 92 |
+| G6 vs G2 | 97 (141.5, 0.82) → **72** (96.5, 0.75) | 50 (62, 0.75) → **48** (50, 0.55) | 42 / 55 → 35 / 37 |
+
+Removing the shift as an offset takes away most of Model B's excess and all of
+its skew: what remains is balanced between higher and lower windows. For
+G2 vs G1 nothing exceeds chance. **The Model B large-effect excess was mostly
+the uniform shift amplified at noisy windows, not locus-specific biology,**
+and H2's negative answer does not depend on Model A's power loss.
+G6 vs G1 keeps a modest excess (89 large windows against a median of 46.5,
+p = 0.03; 157 against 87 at FDR 0.05, p = 0.04), no longer skewed toward
+higher methylation. It is one of two infected-vs-control contrasts (about
+p = 0.06 after allowing for both), post-hoc, from a single thinning seed, and
+100 permutations cannot resolve p below 0.01, so it is recorded as an
+exploratory hint, and no candidate loci are reported from it.
+[Summary](https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/dss/B-offset-min20/summary.tsv),
+[permutations](https://gannet.fish.washington.edu/v1_web/project-ssal-ipn/output/v2/dss/perm-B-offset-min20/permutations.tsv).
 
 ## H3: more depth, more windows — but they are the shift
 
@@ -299,7 +349,8 @@ inflates contrast variance to 2.23×, 1.70× and 1.85× vs Model B), so putting
 it in the model partly removes the G2 label. The exact same collinearity
 mechanism operates in reverse for `global_meth_v2` in Model A (R² = 0.482;
 1.75× and 1.68× variance inflation for G2 vs G1 and G6 vs G1), which is why
-the H2 caveat above recommends the fixed-offset `GLOBAL_OFFSET` check. The
+H2 was also checked with a fixed offset, which avoids it (no contrast is
+clearly beyond chance there either). The
 G6 vs G2 windows from the duplication model are reported as a sensitivity
 result, not as a finding. **Duplication rate and the G2 label cannot be
 separated in this design**, which is a design limitation worth stating in any
@@ -369,7 +420,8 @@ that stands on its own regardless of how the infection question resolves.
   underpowered for moderate or cell-type-restricted differences.
 - **Why the shift exists.** Cell composition, handling/batch, and subtle
   library/DNA-quality differences (tracking the r = −0.52 mapping-rate
-  correlation) cannot be separated here.
+  correlation) cannot be separated here. DNA fragment length has been ruled
+  out as that quality difference.
 - **G2-specific effects independent of library duplication.** The two are
   confounded.
 - **The virus itself.** IPNV is an RNA virus; these are DNA libraries.
@@ -381,14 +433,16 @@ that stands on its own regardless of how the infection question resolves.
    shows most of the extra windows disappear once the shift is modelled. More
    of the same libraries buys more confidence in a shift that is already
    significant, not more biological replicates.
-2. **Low-cost computational follow-ups on the existing data:**
-   - Run the collinearity-free fixed-offset window test
-     (`GLOBAL_OFFSET=global_meth_v2`, `code/09-dss.sh` and `09b-dss-permute.sh`)
-     to verify whether H2 stays null and whether the Model B `|diff| ≥ 10`
-     excess disappears without free-slope variance inflation.
-   - Compare insert-size / fragment-length distributions across G1, G2 and G6
-     from the deduplicated BAMs to check whether fragmentation differences
-     explain the mapping-rate correlation (r = −0.52) and G2 duplication.
+2. **Low-cost computational follow-ups on the existing data — done
+   2026-12-21:**
+   - Fixed-offset window test (`GLOBAL_OFFSET=global_meth_v2`): H2 stays
+     null for G2 vs G1; the Model B `|diff| ≥ 10` excess mostly disappears
+     and loses its positive skew. G6 vs G1 keeps a weak, balanced excess
+     (p = 0.03), an exploratory hint only (see H2).
+   - Fragment length across G1, G2 and G6: no group difference in median,
+     no link to overall methylation, mapping rate or duplication; G6 has
+     slightly more short fragments (see H1). Fragmentation does not explain
+     the shift, the mapping-rate correlation or G2 duplication.
 3. **Questions for the collaborators**, in order of what they would change:
    - Were control and infected fish sampled, extracted or prepared in separate
      batches, and did DNA yield/integrity or input mass differ by group?
@@ -399,6 +453,6 @@ that stands on its own regardless of how the infection question resolves.
    - Was anything different about the fish or sample behind `G1_HK5`?
    - Tank per group, mock challenge for G1, IPNV strain and dose, and whether
      G6 fish still carried virus before the seawater challenge.
-3. **The antiviral gene list** has still not been reviewed by the
+4. **The antiviral gene list** has still not been reviewed by the
    collaborators. A revised list can be retested in minutes, as an exploratory
    analysis — the pre-registered test is spent.

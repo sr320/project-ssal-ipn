@@ -136,8 +136,10 @@ with only 5 control fish after excluding `G1_HK5`, empty `genetic_group × sex`
 strata (0 G2 males in group A, 0 G6 males in group B), and Model A's 1.68–1.75×
 collinearity variance inflation for the control contrasts, the study cannot rule
 out moderate or cell-type-restricted differences — and the Model B `|diff| ≥ 10`
-excess (177 vs 63, p = 0.02; 160 vs 62, p = 0.01) still warrants the
-collinearity-free fixed-offset check added to `code/09-dss.R`. A design matched
+excess (177 vs 63, p = 0.02; 160 vs 62, p = 0.01) turned out, in the
+post-hoc fixed-offset check, to be mostly the uniform shift amplified at
+noisy windows (81 vs 51, p = 0.099; 89 vs 46.5, p = 0.03, no longer skewed
+toward higher methylation). A design matched
 to those studies — more fish, not more reads per fish — is what the Ziller
 analysis would recommend from here, and the sensitivity curve says replicates
 buy more than depth in any case.
